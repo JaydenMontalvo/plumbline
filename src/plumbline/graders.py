@@ -95,7 +95,14 @@ def _json(case: Case, output: str, spec: dict[str, Any]) -> dict[str, Any]:
         value = json.loads(strip_fence(output))
     except json.JSONDecodeError as exc:
         return grade_result(name, False, f"not valid JSON: {exc.msg} at position {exc.pos}")
-    required, equals = spec.get("required") or [], spec.get("equals") or {}
+    required = spec.get("required") or []
+    # String values may use placeholders, so one default grader can check a
+    # per-case answer: equals: {category: "{{expected}}"}.
+    variables = {**case.vars, "expected": case.expected or ""}
+    equals = {
+        k: render(v, variables) if isinstance(v, str) else v
+        for k, v in (spec.get("equals") or {}).items()
+    }
     if (required or equals) and not isinstance(value, dict):
         return grade_result(name, False, f"expected a JSON object, got {type(value).__name__}")
     missing = [k for k in required if k not in value]

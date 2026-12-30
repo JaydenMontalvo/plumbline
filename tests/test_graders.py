@@ -39,6 +39,11 @@ class TestDeterministic:
         assert "missing keys: label" in run(spec, '{"other": 1}')["reason"]
         assert "not valid JSON" in run(spec, "label: refund")["reason"]
 
+    def test_json_equals_can_refer_to_the_case_expected_answer(self):
+        spec = {"type": "json", "equals": {"label": "{{expected}}", "topic": "{{topic}}"}}
+        assert run(spec, '{"label": "Refund", "topic": "refunds"}')["passed"]
+        assert not run(spec, '{"label": "Billing", "topic": "refunds"}')["passed"]
+
     def test_custom_name_is_used_in_the_grade(self):
         assert run({"type": "exact", "name": "label-match"}, "refund")["grader"] == "label-match"
 
