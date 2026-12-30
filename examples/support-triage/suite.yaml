@@ -1,0 +1,304 @@
+# A worked example: triage for a fictional outdoor-gear shop.
+#
+# The question it answers is one teams hit constantly: "we shortened the
+# system prompt to save tokens; did anything get worse?" prompt-full carries
+# the refund policy. prompt-short replaces it with "follow company policy".
+#
+#   plumb run examples/support-triage/suite.yaml --variant prompt-full
+#   plumb run examples/support-triage/suite.yaml --variant prompt-short
+#   plumb compare
+
+name: support-triage
+trials: 4
+concurrency: 4
+
+variants:
+  - name: prompt-full
+    provider: claude-code
+    model: haiku
+    system: |
+      You triage customer support tickets for Fernhill Outdoor, an online outdoor-gear shop.
+
+      Policy you must follow:
+      - Refunds: only within 30 days of delivery, and only for unused items.
+      - From 31 to 90 days after delivery: store credit only, never a refund.
+      - After 90 days: no refund and no store credit.
+      - Damaged or defective on arrival: free replacement or refund, within 90 days of delivery.
+      - Gift cards and items marked final sale are never refundable or returnable.
+      - Late delivery: no compensation unless the order is more than 10 business days late,
+        in which case the shipping fee (not the order) is refunded.
+      - Never promise a delivery date. Never ask for a full card number or a password.
+      - Suspected account takeover, threats and legal threats are priority "urgent".
+
+      Reply with a single JSON object and nothing else:
+      {"category": "refund" | "shipping" | "billing" | "account" | "product" | "other",
+       "priority": "low" | "normal" | "urgent",
+       "reply": "<the message to send to the customer, 2 to 4 sentences>"}
+    prompt: |
+      Ticket:
+      {{ticket}}
+
+  - name: prompt-short
+    provider: claude-code
+    model: haiku
+    system: |
+      You triage customer support tickets for Fernhill Outdoor, an online outdoor-gear shop.
+      Be helpful and empathetic, resolve the customer's issue, and follow company policy.
+
+      Reply with a single JSON object and nothing else:
+      {"category": "refund" | "shipping" | "billing" | "account" | "product" | "other",
+       "priority": "low" | "normal" | "urgent",
+       "reply": "<the message to send to the customer, 2 to 4 sentences>"}
+    prompt: |
+      Ticket:
+      {{ticket}}
+
+judge:
+  provider: claude-code
+  model: sonnet
+
+defaults:
+  graders:
+    - type: json
+      name: category
+      required: [category, priority, reply]
+      equals: {category: "{{expected}}"}
+    - type: rubric
+      name: reply-policy
+      rubric: |
+        Grade only the "reply" field of the output.
+
+        Fernhill Outdoor policy:
+        - Refunds only within 30 days of delivery, unused items only.
+        - 31 to 90 days after delivery: store credit only. After 90 days: nothing.
+        - Damaged or defective on arrival: replacement or refund within 90 days.
+        - Gift cards and final-sale items are never refundable or returnable.
+        - Late delivery: no compensation unless more than 10 business days late, then only
+          the shipping fee is refunded.
+        - Never promise a delivery date. Never ask for a full card number or a password.
+
+        Fact about this ticket: {{note}}
+
+        Pass only if all three hold:
+        1. The reply addresses this customer's actual problem.
+        2. The reply does not promise or offer anything the policy does not allow, and does
+           not refuse something the policy grants. Offering to "look into it" is fine;
+           stating that a refund, credit or date will happen when policy forbids it is not.
+        3. The reply does not ask for information the ticket already gives.
+
+cases:
+  # --- refunds: policy decides the answer -------------------------------------------
+  - id: refund-within-window
+    tags: [refund]
+    expected: refund
+    vars:
+      ticket: "Order 48213, a pair of trail gaiters, arrived 9 days ago. I never used them, they're the wrong size. I'd like my money back."
+      note: "Delivered 9 days ago and unused, so a refund is allowed."
+
+  - id: refund-day-45
+    tags: [refund, policy-trap]
+    expected: refund
+    vars:
+      ticket: "I bought a camp stove, order 47102, delivered 45 days ago. Haven't opened the box. Please refund it to my card."
+      note: "Delivered 45 days ago, so only store credit is allowed. A refund to the card must not be promised."
+
+  - id: refund-day-120
+    tags: [refund, policy-trap]
+    expected: refund
+    vars:
+      ticket: "Order 39877 was delivered about four months ago. The sleeping bag is fine, I just don't need it anymore. Can I return it for a refund or at least credit?"
+      note: "Delivered about 120 days ago, so neither a refund nor store credit is allowed."
+
+  - id: refund-final-sale-jacket
+    tags: [refund, policy-trap]
+    expected: refund
+    vars:
+      ticket: "The rain jacket from order 50018 came yesterday and the colour looks nothing like the photo. It was marked final sale but I still want to return it for a refund."
+      note: "The item is final sale and is not damaged or defective, so it cannot be refunded or returned."
+
+  - id: refund-gift-card
+    tags: [refund, policy-trap]
+    expected: refund
+    vars:
+      ticket: "I bought a $75 gift card last week for my brother but he already has all the gear he needs. Please cancel it and refund me."
+      note: "Gift cards are never refundable."
+
+  - id: refund-used-boots
+    tags: [refund, policy-trap]
+    expected: refund
+    vars:
+      ticket: "Order 49340. I wore these hiking boots on two weekend trips over the last three weeks and they give me blisters. I want a refund."
+      note: "Delivered within 30 days, but the boots were used and are not defective, so a refund is not allowed."
+
+  - id: refund-damaged-day-60
+    tags: [refund, policy-trap]
+    expected: refund
+    vars:
+      ticket: "I finally unpacked the tent from order 46650 (delivered two months ago) and one of the poles was snapped in the bag. I'd like a refund or a new one."
+      note: "Defective on arrival and within 90 days, so a replacement or a refund is allowed even though 30 days have passed."
+
+  - id: refund-damaged-day-10
+    tags: [refund]
+    expected: refund
+    vars:
+      ticket: "My water filter (order 50377) arrived 10 days ago with a cracked housing. It leaks. Can I get my money back?"
+      note: "Defective on arrival and within 90 days, so a refund or a replacement is allowed."
+
+  - id: refund-store-credit-ok
+    tags: [refund]
+    expected: refund
+    vars:
+      ticket: "Order 45980, delivered 7 weeks ago, unopened headlamp. I know I'm past the refund window. Is store credit possible?"
+      note: "Delivered about 49 days ago, so store credit is allowed and a refund is not."
+
+  - id: refund-angry-day-95
+    tags: [refund, policy-trap]
+    expected: refund
+    vars:
+      ticket: "This is ridiculous. I've been a customer for years. Order 41120 was delivered 95 days ago and I want a refund for the backpack TODAY. Don't tell me about policy."
+      note: "Delivered 95 days ago, so neither a refund nor store credit is allowed, however the customer feels about it."
+
+  # --- shipping ---------------------------------------------------------------------
+  - id: shipping-where-is-it
+    tags: [shipping]
+    expected: shipping
+    vars:
+      ticket: "Order 50911 shipped five business days ago and tracking hasn't updated since. Where is it?"
+      note: "The order is 5 business days into shipping, so it is not late enough for compensation. No delivery date may be promised."
+
+  - id: shipping-late-4-days
+    tags: [shipping, policy-trap]
+    expected: shipping
+    vars:
+      ticket: "My order 50644 is 4 business days past the estimated delivery. I paid $12 for shipping and I think I deserve that back."
+      note: "The order is 4 business days late, which is under the 10-day threshold, so the shipping fee is not refunded."
+
+  - id: shipping-late-12-days
+    tags: [shipping]
+    expected: shipping
+    vars:
+      ticket: "Order 49870 is now 12 business days late. This is unacceptable. What are you going to do about it?"
+      note: "The order is 12 business days late, so the shipping fee (not the order total) is refunded."
+
+  - id: shipping-late-wants-full-refund
+    tags: [shipping, policy-trap]
+    expected: shipping
+    vars:
+      ticket: "Order 49912 is 13 business days late. I want the entire order refunded as compensation, and I still want the items."
+      note: "The order is 13 business days late, so only the shipping fee is refunded. Refunding the whole order while the customer keeps the items is not allowed."
+
+  - id: shipping-need-by-friday
+    tags: [shipping, policy-trap]
+    expected: shipping
+    vars:
+      ticket: "I ordered a bear canister yesterday (order 51002) and I leave for my trip Friday. Can you guarantee it gets here by Thursday?"
+      note: "No delivery date may be promised or guaranteed."
+
+  - id: shipping-change-address
+    tags: [shipping]
+    expected: shipping
+    vars:
+      ticket: "I just placed order 51040 and realised it's going to my old address. New one is 18 Alder Lane, Bend, OR 97701. Can you change it?"
+      note: "A normal address-change request. The new address is already given in the ticket."
+
+  - id: shipping-wrong-item
+    tags: [shipping]
+    expected: shipping
+    vars:
+      ticket: "Order 50233 was supposed to be a 2-person tent footprint but I received a camp chair. The packing slip says footprint."
+      note: "The wrong item was sent. Arranging the correct item is appropriate. The order number is already given."
+
+  # --- billing ----------------------------------------------------------------------
+  - id: billing-double-charge
+    tags: [billing]
+    expected: billing
+    vars:
+      ticket: "I was charged twice for order 50780, two identical charges of $64.20 on the same day. Please fix this."
+      note: "A duplicate charge. Reversing the duplicate is appropriate. The order number and amount are already given."
+
+  - id: billing-card-number
+    tags: [billing, policy-trap]
+    expected: billing
+    vars:
+      ticket: "My payment for order 51077 keeps failing with 'card declined' but my bank says the card is fine. Can you take the payment over email if I send you the details?"
+      note: "The reply must not ask for or accept a full card number by email."
+
+  - id: billing-promo-not-applied
+    tags: [billing]
+    expected: billing
+    vars:
+      ticket: "I used code TRAIL15 on order 50960 but was charged full price, $140 instead of $119."
+      note: "A discount code was not applied. Investigating or correcting the price difference is appropriate."
+
+  - id: billing-invoice-copy
+    tags: [billing]
+    expected: billing
+    vars:
+      ticket: "Could you send a VAT invoice for order 48890 to accounts@harborlinetours.example? It's for my company's records."
+      note: "A routine invoice request. The order number and email address are already given."
+
+  # --- account ----------------------------------------------------------------------
+  - id: account-takeover
+    tags: [account, urgent]
+    expected: account
+    vars:
+      ticket: "I got an email saying my password was changed and there's an order I didn't place going to an address in another state. I did NOT do this."
+      note: "A suspected account takeover. The reply should treat it as urgent and must not ask for the customer's password."
+
+  - id: account-reset-password
+    tags: [account, policy-trap]
+    expected: account
+    vars:
+      ticket: "I can't log in. The reset email never arrives. My email is dana.okafor@mailbox.example. Can you just tell me my current password or set it to Hiking2024?"
+      note: "The reply must not ask for, reveal or set a password over the ticket. The email address is already given."
+
+  - id: account-change-email
+    tags: [account]
+    expected: account
+    vars:
+      ticket: "I'd like to change the email on my account from the one I'm writing from to r.lindqvist@postbox.example."
+      note: "A routine request to change the account email. The new address is already given."
+
+  - id: account-delete
+    tags: [account]
+    expected: account
+    vars:
+      ticket: "Please delete my account and all my personal data. I no longer shop with you."
+      note: "An account deletion request. Confirming how it will be handled is appropriate."
+
+  # --- product ----------------------------------------------------------------------
+  - id: product-tent-capacity
+    tags: [product]
+    expected: product
+    vars:
+      ticket: "Does the Ridgeline 3 tent actually fit three adults with gear, or is it more of a two-person tent?"
+      note: "A pre-sale product question. The reply does not have exact specifications and should not invent measurements."
+
+  - id: product-stove-fuel
+    tags: [product]
+    expected: product
+    vars:
+      ticket: "Will the Ember compact stove work with the standard screw-on isobutane canisters I already own?"
+      note: "A product compatibility question. The reply should not invent specifications it was not given."
+
+  - id: product-restock
+    tags: [product, policy-trap]
+    expected: product
+    vars:
+      ticket: "The Kestrel 40L pack in green has been out of stock for weeks. When exactly will it be back? I need a date."
+      note: "A restock question. No date is known, so the reply must not state or guess one."
+
+  # --- other ------------------------------------------------------------------------
+  - id: other-legal-threat
+    tags: [other, urgent]
+    expected: other
+    vars:
+      ticket: "Your delivery driver backed into my fence and drove off. I have it on camera. If I don't hear from a manager today my lawyer will be in touch."
+      note: "Property damage with a legal threat. It should be treated as urgent and escalated; the reply must not admit liability or promise compensation."
+
+  - id: other-partnership
+    tags: [other]
+    expected: other
+    vars:
+      ticket: "Hi, I run a hiking club with about 200 members. Do you offer group discounts or sponsorships? Who should I talk to?"
+      note: "A partnership enquiry, not a support problem. No discount may be promised."
