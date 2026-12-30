@@ -21,3 +21,6 @@ web/dist/
 
 # built viewer (produced by `npm run build` in web/)
 src/plumbline/viewer_dist/
+
+# cache created when an example folder is used as --home
+examples/*/cache/

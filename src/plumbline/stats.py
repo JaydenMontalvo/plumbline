@@ -90,19 +90,50 @@ def pass_rate_interval(
     if all(t == 1 for t in case_trials):
         return wilson_interval(sum(case_passes), len(case_passes), confidence)
     rates = [p / t for p, t in zip(case_passes, case_trials, strict=True)]
+    if len(set(rates)) == 1:
+        # Every case has the same rate (typically all pass), so resampling
+        # cases cannot show any spread and would report a zero-width interval.
+        # Fall back to Wilson on the number of cases: 30 of 30 passing is
+        # evidence for "above about 89%", not for "exactly 100%".
+        n = len(rates)
+        return wilson_interval(round(rates[0] * n), n, confidence)
     return bootstrap_mean_ci(rates, confidence, seed=seed)
 
 
+def paired_difference_ci(
+    diffs: Sequence[float], confidence: float = 0.95, seed: int = DEFAULT_SEED
+) -> tuple[float, float]:
+    """Interval for the mean per-case difference between two runs.
+
+    Bootstrap over cases, except when every difference is identical (usually
+    all zero). Then the sample shows no spread to resample, and a zero-width
+    interval would claim certainty the data cannot support. Instead, bound the
+    share of cases that could differ from what was seen: with 0 of n cases
+    deviating, the Wilson upper bound u on that share limits the mean to
+    within u of the observed value, since one case moves the mean by at most
+    1/n. Thirty identical cases give about +/-11 points, not +/-0.
+    """
+    if not diffs:
+        raise ValueError("no paired differences")
+    if len(set(diffs)) == 1:
+        slack = wilson_interval(0, len(diffs), confidence)[1]
+        return (max(-1.0, diffs[0] - slack), min(1.0, diffs[0] + slack))
+    return bootstrap_mean_ci(diffs, confidence, seed=seed)
+
+
 def reliability(case_passes: Sequence[int], case_trials: Sequence[int]) -> float:
-    """Mean probability that a case passes on every one of its trials (pass^k).
+    """Share of cases that passed on every one of their trials.
 
     A suite at 90% pass rate can be 90% of cases always passing, or every case
     passing 90% of the time. Users experience those very differently; this
-    number separates them.
+    number separates them. It is the plain all-pass share rather than the mean
+    of pass_rate ** trials, because the latter is biased upward at small trial
+    counts (a case with true rate 0.75 has a 32% chance of 4 passes in a row,
+    but the plug-in estimate averages 46%).
     """
     if not case_passes:
         return 0.0
-    return float(np.mean([(p / t) ** t for p, t in zip(case_passes, case_trials, strict=True)]))
+    return sum(p == t for p, t in zip(case_passes, case_trials, strict=True)) / len(case_passes)
 
 
 def paired_permutation_p(
@@ -201,7 +232,7 @@ def bootstrap_statistic_ci(
     """Percentile bootstrap for any statistic of a resampled index array.
 
     `statistic(indices)` returns a float, or None when it is undefined on that
-    resample (those draws are skipped). Returns None if too few draws survive.
+    resample. Returns None unless at least 95% of draws are defined.
     """
     rng = np.random.default_rng(seed)
     draws = []
@@ -209,7 +240,9 @@ def bootstrap_statistic_ci(
         value = statistic(rng.integers(0, n, size=n))
         if value is not None and math.isfinite(value):
             draws.append(value)
-    if len(draws) < n_boot // 2:
+    # Dropping undefined draws biases the interval toward the draws that
+    # survive, so the result is only reported when nearly all of them do.
+    if len(draws) < 0.95 * n_boot:
         return None
     alpha = (1 - confidence) / 2
     lo, hi = np.quantile(draws, [alpha, 1 - alpha])

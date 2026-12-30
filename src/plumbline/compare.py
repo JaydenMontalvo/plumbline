@@ -17,8 +17,15 @@ from .runner import valid_trials
 from .store import header
 
 DEFAULT_MARGIN = 0.02
+ALPHA = 0.05
 CASE_SHIFT = 0.5
 SMALL_SAMPLE = 20
+# Below this many paired cases no verdict is given at all: resampling a
+# handful of cases cannot produce a trustworthy interval.
+MIN_CASES = 10
+# A candidate that lost more than a tenth of the baseline's cases to errors
+# cannot be judged on the remainder; the missing ones are not missing at random.
+MIN_COVERAGE = 0.9
 
 _METRICS = (
     ("reliability", "Reliability (pass on every trial)", "ratio", True),
@@ -50,6 +57,7 @@ def compare(
         "warnings": _warnings(baseline, candidate, base_cases, cand_cases, len(cases)),
         "margin": margin,
         "n_paired": len(cases),
+        "coverage": len(cases) / len(base_cases) if base_cases else 0.0,
         "counts": counts,
         "cases": cases,
         "only_in_baseline": sorted(set(base_cases) - set(cand_cases)),
@@ -63,15 +71,18 @@ def compare(
         return result
 
     delta = float(np.mean(diffs))
-    lo, hi = stats.bootstrap_mean_ci(diffs)
-    verdict = decide(lo, hi, margin)
+    lo, hi = stats.paired_difference_ci(diffs)
+    p_value = stats.paired_permutation_p(diffs)
+    verdict = decide(lo, hi, margin, p_value)
+    if len(cases) < MIN_CASES or result["coverage"] < MIN_COVERAGE:
+        verdict = "inconclusive"
     spread = float(np.std(diffs, ddof=1)) if len(diffs) > 1 else 0.0
     base_rate = float(np.mean([row["baseline"]["pass_rate"] for row in cases]))
     result.update(
         verdict=verdict,
         delta=delta,
         ci=[lo, hi],
-        p_value=stats.paired_permutation_p(diffs),
+        p_value=p_value,
         needed_cases=stats.needed_cases(spread, margin) if verdict == "inconclusive" else None,
         metrics=[
             {
@@ -90,16 +101,21 @@ def compare(
     return result
 
 
-def decide(lo: float, hi: float, margin: float) -> str:
-    """Turn the interval for the pass-rate difference into a verdict.
+def decide(lo: float, hi: float, margin: float, p_value: float) -> str:
+    """Turn the interval and p-value for the pass-rate difference into a verdict.
+
+    A change is only called when two different methods agree: the bootstrap
+    interval excludes zero and the permutation test rejects at ALPHA. With
+    sparse data (a few cases moving by one trial each) the percentile interval
+    alone can exclude zero while the exact test is nowhere near significant.
 
     `no_change` is a positive claim (the whole interval sits inside the
-    margin), not merely a failure to find a difference. A wide interval that
-    straddles zero is `inconclusive`: the honest answer is "run more cases".
+    margin), not merely a failure to find a difference. Anything else is
+    `inconclusive`: the honest answer is "run more cases".
     """
-    if hi < 0:
+    if hi < 0 and p_value < ALPHA:
         return "regressed"
-    if lo > 0:
+    if lo > 0 and p_value < ALPHA:
         return "improved"
     if -margin <= lo and hi <= margin:
         return "no_change"
@@ -197,7 +213,14 @@ def _warnings(
     unpaired = len(set(base_cases) ^ set(cand_cases))
     if unpaired:
         notes.append(f"{unpaired} case(s) appear in only one run and are left out.")
-    if 0 < n < SMALL_SAMPLE:
+    if base_cases and n / len(base_cases) < MIN_COVERAGE:
+        notes.append(
+            f"Only {n} of the baseline's {len(base_cases)} cases could be paired. "
+            "No verdict is given when more than a tenth are missing."
+        )
+    if 0 < n < MIN_CASES:
+        notes.append(f"Only {n} paired cases. No verdict is given below {MIN_CASES}.")
+    elif n < SMALL_SAMPLE:
         notes.append(
             f"Only {n} paired cases. Bootstrap intervals are approximate at this size; "
             "treat the verdict as provisional."

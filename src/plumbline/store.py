@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 _LATEST = re.compile(r"^latest(?:~(\d+))?$")
+_RUN_ID = re.compile(r"[A-Za-z0-9_-]+")
 
 
 class StoreError(LookupError):
@@ -55,6 +56,10 @@ class Store:
         return sorted((p.stem for p in self.runs_dir.glob("r_*.json")), reverse=True)
 
     def load_run(self, run_id: str) -> dict[str, Any]:
+        # Ids reach this from the HTTP API, so anything that is not a plain
+        # id (path separators, dots) is rejected before it touches the disk.
+        if not _RUN_ID.fullmatch(run_id):
+            raise StoreError(f"no run with id {run_id!r}")
         path = self.runs_dir / f"{run_id}.json"
         if not path.is_file():
             raise StoreError(f"no run with id {run_id!r}")

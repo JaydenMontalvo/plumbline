@@ -31,6 +31,21 @@ def test_run_endpoint_returns_the_full_file_or_404(filled):
     assert err.value.status == HTTPStatus.NOT_FOUND
 
 
+@pytest.mark.parametrize("run_id", ["../../outside", "..\\..\\outside", "a/b", "outside.json", ""])
+def test_run_ids_cannot_reach_files_outside_the_store(filled, run_id):
+    outside = filled.root.parent / "outside.json"
+    outside.write_text('{"secret": true}', encoding="utf-8")
+    with pytest.raises(ApiError) as err:
+        api(filled, "/api/runs/x", {})  # sanity: unknown id is a 404
+    assert err.value.status == HTTPStatus.NOT_FOUND
+    with pytest.raises(ApiError):
+        api(filled, "/api/compare", {"baseline": [run_id], "candidate": [run_id]})
+    from plumbline.store import StoreError
+
+    with pytest.raises(StoreError):
+        filled.load_run(run_id)
+
+
 def test_compare_endpoint(filled):
     query = {"baseline": ["r_20260101_000000_aaaaaa"], "candidate": ["r_20260102_000000_bbbbbb"]}
     result = api(filled, "/api/compare", query)

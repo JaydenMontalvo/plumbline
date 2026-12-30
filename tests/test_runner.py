@@ -39,7 +39,7 @@ def test_run_records_every_trial_and_summarises(suite, store):
     summary = run["summary"]
     assert summary["n_cases"] == 3
     assert summary["pass_rate"] == pytest.approx((1 + 1 + 0.5) / 3)
-    assert summary["reliability"] == pytest.approx((1 + 1 + 0.5**4) / 3)
+    assert summary["reliability"] == pytest.approx(2 / 3)
     assert summary["flaky_cases"] == 1 and summary["errors"] == 0
     assert summary["ci"][0] <= summary["pass_rate"] <= summary["ci"][1]
 
@@ -149,3 +149,69 @@ def test_run_ids_sort_by_creation_time_even_within_one_second():
     ids = [new_run_id(start + timedelta(milliseconds=7 * i)) for i in range(100)]
     assert ids == sorted(ids)
     assert all(len(i) == len("r_20260501_120000_abcdef") for i in ids)
+
+
+def test_identical_requests_in_flight_share_one_call(write_suite, store):
+    from tests.conftest import SUITE_YAML
+
+    text = SUITE_YAML.replace(
+        "- type: contains", "- type: rubric\n      rubric: Is the label right?"
+    ).replace("defaults:", "judge:\n  provider: mock\n  model: judge-1\ndefaults:")
+    suite = load_suite(write_suite(text))
+    judge_calls = []
+
+    class SlowJudge:
+        name = "mock"
+
+        async def complete(self, *, system, prompt, model, params, trial):
+            from plumbline.providers import Completion
+
+            judge_calls.append(prompt)
+            await asyncio.sleep(0.01)  # let the other trials reach the judge meanwhile
+            # A judge that would disagree with itself if asked twice.
+            verdict = "pass" if len(judge_calls) % 2 else "fail"
+            return Completion(text=f'{{"reasoning": "r", "verdict": "{verdict}"}}', latency_ms=1)
+
+    run = asyncio.run(
+        run_suite(
+            suite,
+            suite.variant("v1"),
+            store=store,
+            provider=MockProvider(lambda s, p, t: "same answer"),
+            judge_provider=SlowJudge(),
+        )  # fmt: skip
+    )
+    # 3 cases x 4 trials, but only 3 distinct (input, output) pairs to judge.
+    assert len(judge_calls) == 3
+    assert all(not c["flaky"] for c in run["cases"])
+
+
+def test_judge_failure_does_not_hide_a_failed_code_check(write_suite, store):
+    from tests.conftest import SUITE_YAML
+
+    text = SUITE_YAML.replace(
+        "- type: contains",
+        "- type: rubric\n      rubric: Is it polite?\n    - type: contains",
+    ).replace("defaults:", "judge:\n  provider: mock\n  model: judge-1\ndefaults:")
+    suite = load_suite(write_suite(text))
+
+    def broken_judge(system, prompt, trial):
+        raise ProviderError("judge unavailable")
+
+    run = asyncio.run(
+        run_suite(
+            suite,
+            suite.variant("v1"),
+            store=store,
+            provider=MockProvider(lambda s, p, t: "positive"),
+            judge_provider=MockProvider(broken_judge),
+        )  # fmt: skip
+    )
+    by_id = {c["id"]: c for c in run["cases"]}
+    # "positive" is right for loved-it: the outcome hinged on the judge, so it is an error.
+    assert by_id["loved-it"]["trials"][0]["error"] == "judge unavailable"
+    # It is wrong for hated-it: the code check already failed it, judge or no judge.
+    failed = by_id["hated-it"]["trials"][0]
+    assert failed["error"] is None and not failed["passed"]
+    assert [g["grader"] for g in failed["grades"]] == ["contains"]
+    assert by_id["hated-it"]["passes"] == 0 and run["summary"]["errors"] == 4

@@ -9,27 +9,66 @@ def cases(n, passes, trials=5, prefix="c"):
 
 
 class TestDecide:
-    def test_interval_entirely_below_zero_is_a_regression(self):
-        assert decide(-0.10, -0.01, 0.02) == "regressed"
+    def test_interval_below_zero_and_significant_is_a_regression(self):
+        assert decide(-0.10, -0.01, 0.02, p_value=0.01) == "regressed"
 
-    def test_interval_entirely_above_zero_is_an_improvement(self):
-        assert decide(0.01, 0.10, 0.02) == "improved"
+    def test_interval_above_zero_and_significant_is_an_improvement(self):
+        assert decide(0.01, 0.10, 0.02, p_value=0.01) == "improved"
+
+    def test_interval_alone_is_not_enough_when_the_exact_test_disagrees(self):
+        assert decide(-0.067, -0.008, 0.02, p_value=0.125) == "inconclusive"
 
     def test_no_change_requires_the_whole_interval_inside_the_margin(self):
-        assert decide(-0.015, 0.02, 0.02) == "no_change"
-        assert decide(-0.015, 0.021, 0.02) == "inconclusive"
+        assert decide(-0.015, 0.02, 0.02, p_value=0.8) == "no_change"
+        assert decide(-0.015, 0.021, 0.02, p_value=0.8) == "inconclusive"
 
     def test_wide_interval_around_zero_is_inconclusive(self):
-        assert decide(-0.08, 0.05, 0.02) == "inconclusive"
+        assert decide(-0.08, 0.05, 0.02, p_value=0.6) == "inconclusive"
 
 
-def test_identical_runs_are_no_change():
+def test_identical_small_runs_cannot_prove_no_change():
     base = make_run("r_a", cases(40, 4))
     result = compare(base, make_run("r_b", cases(40, 4), variant="v2"))
-    assert result["verdict"] == "no_change"
-    assert result["delta"] == 0 and result["ci"] == [0.0, 0.0] and result["p_value"] == 1.0
+    # Zero observed difference in 40 cases still allows a change of several points.
+    assert result["verdict"] == "inconclusive"
+    assert result["delta"] == 0 and result["p_value"] == 1.0
+    assert result["ci"] == pytest.approx([-0.0876, 0.0876], abs=1e-4)
     assert result["counts"] == {"regressed": 0, "improved": 0, "unchanged": 40}
-    assert result["needed_cases"] is None and result["warnings"] == []
+    assert result["coverage"] == 1.0 and result["warnings"] == []
+
+
+def test_identical_large_runs_are_no_change():
+    base = make_run("r_a", cases(400, 4))
+    result = compare(base, make_run("r_b", cases(400, 4), variant="v2"))
+    assert result["verdict"] == "no_change"
+    assert result["ci"][1] < 0.02 and result["needed_cases"] is None
+
+
+def test_a_few_cases_slipping_by_one_trial_is_not_called_a_regression():
+    # The percentile interval excludes zero here, but the exact test gives p = 0.125.
+    slipped = {**cases(30, 4, trials=4), **{f"c{i:03d}": (3, 4) for i in range(4)}}
+    result = compare(make_run("r_a", cases(30, 4, trials=4)), make_run("r_b", slipped))
+    assert result["ci"][1] < 0 and result["p_value"] == pytest.approx(0.125)
+    assert result["verdict"] == "inconclusive"
+
+
+def test_no_verdict_is_given_on_a_handful_of_cases():
+    base = make_run("r_a", cases(6, 5))
+    result = compare(base, make_run("r_b", cases(6, 0)))
+    assert result["verdict"] == "inconclusive"
+    assert "No verdict is given below 10" in " ".join(result["warnings"])
+
+
+def test_a_candidate_that_lost_cases_to_errors_gets_no_verdict():
+    base = make_run("r_a", cases(30, 5))
+    cand = make_run("r_b", cases(30, 5))
+    for case in cand["cases"][:8]:
+        for trial in case["trials"]:
+            trial["error"] = "timeout"
+    result = compare(base, cand)
+    assert result["n_paired"] == 22 and result["coverage"] == pytest.approx(22 / 30)
+    assert result["verdict"] == "inconclusive"
+    assert "Only 22 of the baseline's 30 cases could be paired" in " ".join(result["warnings"])
 
 
 def test_a_real_regression_is_detected_and_worst_cases_come_first():
@@ -88,7 +127,8 @@ def test_warnings_explain_why_a_comparison_may_be_untrustworthy():
     assert "dataset changed" in text
     assert "judge or its rubric differs" in text
     assert "2 case(s) appear in only one run" in text
-    assert "Only 5 paired cases" in text
+    assert "Only 5 of the baseline's 6 cases could be paired" in text
+    assert "Only 5 paired cases. No verdict is given below 10." in text
     assert result["only_in_baseline"] == ["only-base"]
     assert result["only_in_candidate"] == ["only-cand"]
 

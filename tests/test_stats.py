@@ -49,6 +49,11 @@ class TestPassRateInterval:
         passes, trials = [1] * 8 + [0] * 2, [1] * 10
         assert stats.pass_rate_interval(passes, trials) == stats.wilson_interval(8, 10)
 
+    def test_all_cases_passing_is_not_reported_as_exactly_100_percent(self):
+        # Resampling 30 identical cases shows no spread; the interval must not collapse.
+        assert stats.pass_rate_interval([4] * 30, [4] * 30) == stats.wilson_interval(30, 30)
+        assert stats.pass_rate_interval([4] * 30, [4] * 30)[0] == pytest.approx(0.886, abs=1e-3)
+
     def test_repeated_trials_are_not_counted_as_independent(self):
         # 20 cases, each run 5 times, each either always passing or always failing.
         # Pooling the 100 trials would claim far more certainty than 20 cases give.
@@ -58,8 +63,9 @@ class TestPassRateInterval:
         assert (hi - lo) > 1.8 * (pooled_hi - pooled_lo)
 
 
-def test_reliability_is_the_chance_of_passing_every_trial():
-    assert stats.reliability([5, 4], [5, 5]) == pytest.approx((1 + 0.8**5) / 2)
+def test_reliability_is_the_share_of_cases_that_passed_every_trial():
+    assert stats.reliability([5, 4, 5, 0], [5, 5, 5, 5]) == 0.5
+    assert stats.reliability([], []) == 0.0
 
 
 class TestPairedPermutation:
@@ -141,3 +147,19 @@ def test_bootstrap_statistic_ci_skips_undefined_draws():
     assert lo < 3.5 < hi
     assert stats.bootstrap_statistic_ci(len(data), lambda idx: None, n_boot=100) is None
     assert math.isfinite(lo)
+
+
+class TestPairedDifferenceInterval:
+    def test_uses_the_bootstrap_when_differences_vary(self):
+        diffs = [-0.5, 0.0, 0.25, -0.25, 0.0, -0.75]
+        assert stats.paired_difference_ci(diffs) == stats.bootstrap_mean_ci(diffs)
+
+    def test_identical_differences_still_get_a_real_interval(self):
+        lo, hi = stats.paired_difference_ci([0.0] * 30)
+        slack = stats.wilson_interval(0, 30)[1]
+        assert (lo, hi) == pytest.approx((-slack, slack))
+        assert slack == pytest.approx(0.1135, abs=1e-4)
+
+    def test_interval_tightens_with_more_cases_and_stays_in_range(self):
+        assert stats.paired_difference_ci([0.0] * 400)[1] < 0.01
+        assert stats.paired_difference_ci([-1.0])[0] == -1.0

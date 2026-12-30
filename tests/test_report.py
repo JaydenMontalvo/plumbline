@@ -9,9 +9,9 @@ def cases(n, passes):
 
 
 def test_no_change_sentence_states_the_margin():
-    result = compare(make_run("r_a", cases(30, 4)), make_run("r_b", cases(30, 4)))
+    result = compare(make_run("r_a", cases(400, 4)), make_run("r_b", cases(400, 4)))
     assert report.verdict_sentence(result) == (
-        "No change: the difference is within ±2.0 points (95% CI +0.0 to +0.0)."
+        "No change: the difference is within ±2.0 points (95% CI -1.0 to +1.0)."
     )
 
 
@@ -22,7 +22,9 @@ def test_inconclusive_sentence_says_how_many_cases_would_settle_it():
     result = compare(make_run("r_a", cases(30, 4)), make_run("r_b", noisy))
     sentence = report.verdict_sentence(result)
     assert sentence.startswith("Inconclusive: the difference is +0.0 points")
-    assert f"About {result['needed_cases']} paired cases would settle it." in sentence
+    assert sentence.endswith(
+        f"Detecting a change of that size would take about {result['needed_cases']} paired cases."
+    )
 
 
 def test_p_values_are_never_printed_as_zero():
@@ -38,4 +40,7 @@ def test_calibration_text_reports_matrix_and_corrected_rate():
     )
     assert "judge judge-1 against 20 human labels" in text
     assert "judge pass             12            2" in text
-    assert "The judge reports 70.0%. Corrected for its error rates the estimate is 70.0%" in text
+    assert (
+        "Across all 20 judged outputs in the run the judge reports 70.0%. "
+        "Corrected for its error rates the estimate is 70.0%"
+    ) in text

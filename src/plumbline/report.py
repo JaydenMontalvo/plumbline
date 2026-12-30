@@ -60,7 +60,9 @@ def verdict_sentence(cmp: dict[str, Any]) -> str:
     sentence = f"{word}: the difference is {points(cmp['delta'])} points but the {interval} "
     sentence += f"is too wide to rule a ±{margin}-point change in or out."
     if cmp["needed_cases"]:
-        sentence += f" About {cmp['needed_cases']} paired cases would settle it."
+        sentence += (
+            f" Detecting a change of that size would take about {cmp['needed_cases']} paired cases."
+        )
     return sentence
 
 
@@ -138,6 +140,10 @@ def _metric(metric: dict[str, Any], side: str) -> str:
     return f"{value:g}"
 
 
+def _kappa_interval(ci: list[float] | None) -> str:
+    return f" (95% CI {ci[0]:.2f} to {ci[1]:.2f})" if ci else ""
+
+
 def calibration_text(report: dict[str, Any]) -> str:
     m = report["confusion"]
     lines = [
@@ -148,8 +154,7 @@ def calibration_text(report: dict[str, Any]) -> str:
         f"  judge fail     {m['fn']:>10}   {m['tn']:>10}",
         "",
         f"agreement    {pct(report['agreement'])}",
-        f"kappa        {report['kappa']:.2f} "
-        f"(95% CI {report['kappa_ci'][0]:.2f} to {report['kappa_ci'][1]:.2f})",
+        f"kappa        {report['kappa']:.2f}" + _kappa_interval(report["kappa_ci"]),
         f"false pass   {pct(report['false_pass_rate'])}  (judge passes an output a person failed)",
         f"false fail   {pct(report['false_fail_rate'])}  (judge fails an output a person passed)",
         "",
@@ -161,8 +166,9 @@ def calibration_text(report: dict[str, Any]) -> str:
         )
     else:
         sentence = (
-            f"The judge reports {pct(report['observed_pass_rate'])}. Corrected for its "
-            f"error rates the estimate is {pct(report['corrected_pass_rate'])}"
+            f"Across all {report['n_judged']} judged outputs in the run the judge reports "
+            f"{pct(report['observed_pass_rate'])}. Corrected for its error rates the "
+            f"estimate is {pct(report['corrected_pass_rate'])}"
         )
         if report["corrected_ci"]:
             lo, hi = report["corrected_ci"]

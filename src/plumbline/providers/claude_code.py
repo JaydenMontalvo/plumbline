@@ -17,6 +17,7 @@ import asyncio
 import json
 import os
 import shutil
+import sys
 import tempfile
 import time
 from typing import Any
@@ -48,7 +49,9 @@ class ClaudeCodeProvider:
         # A scratch working directory keeps project instructions and settings
         # out of the eval. The system prompt goes through a file because long,
         # multi-line arguments do not survive Windows command-line quoting.
-        with tempfile.TemporaryDirectory(prefix="plumbline-") as workdir:
+        with tempfile.TemporaryDirectory(
+            prefix="plumbline-", ignore_cleanup_errors=True
+        ) as workdir:
             args = [
                 exe,
                 "--print",
@@ -80,12 +83,28 @@ class ClaudeCodeProvider:
                     proc.communicate(prompt.encode("utf-8")), timeout
                 )
             except asyncio.TimeoutError:
-                proc.kill()
-                await proc.wait()
+                await _kill_tree(proc)
                 raise ProviderError(f"claude timed out after {timeout:.0f}s") from None
             latency_ms = (time.perf_counter() - started) * 1000
 
         return parse_result(stdout.decode("utf-8", "replace"), stderr, proc.returncode, latency_ms)
+
+
+async def _kill_tree(proc: asyncio.subprocess.Process) -> None:
+    """Stop the CLI and anything it started.
+
+    On Windows `claude` is a .cmd shim, so killing the process we launched
+    would leave the real one running and holding the scratch directory open.
+    """
+    if sys.platform == "win32":
+        killer = await asyncio.create_subprocess_exec(
+            "taskkill", "/T", "/F", "/PID", str(proc.pid),
+            stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
+        )  # fmt: skip
+        await killer.wait()
+    else:
+        proc.kill()
+    await proc.wait()
 
 
 def parse_result(

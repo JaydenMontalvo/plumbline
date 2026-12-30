@@ -33,6 +33,7 @@ async def run_suite(
     if suite.uses_judge and judge_provider is None:
         judge_provider = get_provider(suite.judge.provider)
     limit = asyncio.Semaphore(suite.concurrency)
+    in_flight: dict[str, asyncio.Future[Completion]] = {}
     done = 0
     total = len(suite.cases) * trials
 
@@ -42,11 +43,25 @@ async def run_suite(
         key = cache_key(who.name, model, system, prompt, params, trial)
         if use_cache and (hit := store.cache_get(key)) is not None:
             return Completion(**hit)
-        async with limit:
-            result = await who.complete(
-                system=system, prompt=prompt, model=model, params=params, trial=trial
-            )
+        # Identical requests that are already running share one call. Without
+        # this, two trials with the same output would each ask the judge and
+        # could get different verdicts for the same text within one run.
+        if key in in_flight:
+            return await in_flight[key]
+        future = in_flight[key] = asyncio.get_running_loop().create_future()
+        try:
+            async with limit:
+                result = await who.complete(
+                    system=system, prompt=prompt, model=model, params=params, trial=trial
+                )
+        except BaseException as exc:
+            future.set_exception(exc)
+            future.exception()  # mark as retrieved; waiters, if any, still get it
+            raise
+        finally:
+            del in_flight[key]
         store.cache_put(key, asdict(result))
+        future.set_result(result)
         return result
 
     async def judge_call(system: str, prompt: str) -> str:
@@ -72,16 +87,29 @@ async def run_suite(
                 output=reply.text, latency_ms=round(reply.latency_ms, 1),
                 tokens_in=reply.tokens_in, tokens_out=reply.tokens_out, cost_usd=reply.cost_usd,
             )  # fmt: skip
-            grades = [
-                await grade(case, prompt, reply.text, spec, judge_call) for spec in case.graders
-            ]
-            record.update(
-                grades=grades,
-                passed=all(g["passed"] for g in grades),
-                score=sum(g["score"] for g in grades) / len(grades),
-            )
         except ProviderError as exc:
             record["error"] = str(exc)
+        else:
+            # Code-graded checks run first and cannot fail to produce a grade.
+            # If the judge then errors, a trial that a code check already
+            # failed is still a failed trial; only a trial whose outcome
+            # depended on the missing judge verdict becomes an error.
+            graded: dict[int, dict[str, Any]] = {}
+            judge_error = None
+            ordered = sorted(enumerate(case.graders), key=lambda item: item[1]["type"] == "rubric")
+            for index, spec in ordered:
+                try:
+                    graded[index] = await grade(case, prompt, reply.text, spec, judge_call)
+                except ProviderError as exc:
+                    judge_error = str(exc)
+                    break
+            grades = [graded[i] for i in sorted(graded)]
+            record["grades"] = grades
+            if judge_error is None or any(not g["passed"] for g in grades):
+                record["passed"] = judge_error is None and all(g["passed"] for g in grades)
+                record["score"] = sum(g["score"] for g in grades) / len(case.graders)
+            else:
+                record["error"] = judge_error
         done += 1
         if progress:
             progress(done, total)
