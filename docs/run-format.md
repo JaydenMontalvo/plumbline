@@ -12,7 +12,7 @@ between them. `schema` is bumped on any breaking change.
 | `id` | string | `r_<UTC yyyymmdd>_<hhmmss>_<6 hex>`. The hex part is milliseconds then random digits, so ids sort by creation time. |
 | `suite` | string | Suite name from the suite file. |
 | `created_at` | string | ISO 8601 UTC timestamp. |
-| `git` | object or null | `{commit, branch, dirty}` of the working tree the run was made from. |
+| `git` | object or null | `{commit, branch, dirty}` of the working tree the run was made from. `branch` is `HEAD` when detached. Null outside a git repository. |
 | `variant` | object | What was tested, see below. |
 | `judge` | object or null | `{provider, model, rubric_hash}` when any grader is model-graded. |
 | `dataset_hash` | string | First 12 hex chars of the SHA-256 of the cases. Runs are only comparable when this matches. |
@@ -40,7 +40,7 @@ between them. `schema` is bumped on any breaking change.
 | `tags` | string[] | Free-form labels used for filtering. |
 | `trials` | array | One entry per trial, in order. |
 | `passes` | int | Number of passing trials. |
-| `pass_rate` | number | `passes / len(trials)`, errors excluded from both. |
+| `pass_rate` | number | Passes divided by non-errored trials. `0` when every trial errored; such a case is left out of `summary.n_cases`, so show it as not available instead of as 0%. |
 | `flaky` | bool | True when trials disagree with each other. |
 
 ### `cases[].trials[]`
@@ -54,7 +54,7 @@ between them. `schema` is bumped on any breaking change.
 | `latency_ms` | number | Wall-clock time of the model call. |
 | `tokens_in`, `tokens_out` | int or null | Token usage when the provider reports it. |
 | `cost_usd` | number or null | Cost when the provider reports it. |
-| `error` | string or null | Harness or provider failure. An errored trial is not a model failure and is excluded from pass rates. |
+| `error` | string or null | Harness or provider failure. An errored trial is not a model failure and is excluded from pass rates. When set, `passed` is false, `score` is 0 and `grades` is empty. If the model call itself failed, `output` is empty and `latency_ms` is 0; if the judge failed after the model answered, `output` and `latency_ms` are kept. |
 
 ### `summary`
 

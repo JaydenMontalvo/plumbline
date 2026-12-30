@@ -19,7 +19,7 @@ A paired comparison of two runs.
 | Field | Type | Meaning |
 |---|---|---|
 | `baseline`, `candidate` | run header | The two runs. |
-| `comparable` | bool | False when the runs share no cases. |
+| `comparable` | bool | False when the runs share no cases. Then `verdict` is `inconclusive`, `delta` is 0, `ci` is `[0, 0]`, `p_value` is 1, and `metrics` and `cases` are empty. |
 | `warnings` | string[] | Reasons to distrust the comparison: different dataset hash, different judge, different trial counts, few paired cases. |
 | `verdict` | string | `regressed`, `improved`, `no_change` or `inconclusive`. |
 | `delta` | number | Candidate pass rate minus baseline pass rate, over paired cases. |
@@ -39,14 +39,14 @@ A paired comparison of two runs.
 |---|---|---|
 | `id` | string | Case id. |
 | `tags` | string[] | Case tags. |
-| `baseline`, `candidate` | object | `{passes, trials, pass_rate, flaky}` for each side. |
+| `baseline`, `candidate` | object | `{passes, trials, pass_rate, flaky}` for each side. `trials` counts non-errored trials only, so `passes / trials` equals `pass_rate`. |
 | `delta` | number | Candidate pass rate minus baseline pass rate. |
 | `status` | string | `regressed`, `improved` or `unchanged`. A case counts as changed when its pass rate moved by at least 50 points, meaning at least half of its trials changed outcome. Smaller moves are treated as trial noise. |
 | `p_value` | number or null | Fisher's exact p-value on the two sides' trial counts, null with one trial per side. Shown for reference; it is not what sets `status`, because with 3 trials a side even a complete flip (3/3 to 0/3) only reaches p = 0.10. |
 
 ## `GET /api/calibration`
 
-The most recent judge calibration report, or `404` when none exists.
+The most recent judge calibration report, written by `plumb calibrate labels.csv --run <run id>`, or `404` when none exists.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -64,4 +64,4 @@ The most recent judge calibration report, or `404` when none exists.
 | `observed_pass_rate` | number | Judge pass rate on the labelled outputs. |
 | `corrected_pass_rate` | number or null | Pass rate corrected for judge error (Rogan-Gladen). Null when the judge is no better than chance. |
 | `corrected_ci` | [number, number] or null | 95% bootstrap interval for the corrected rate. |
-| `disagreements` | array | `{case_id, trial, output, judge_passed, human_passed, judge_reason}`. |
+| `disagreements` | array | `{case_id, trial, output, judge_passed, human_passed, judge_reason}`. `trial` is a zero-based index into the case's `trials`. |

@@ -18,3 +18,6 @@ build/
 # viewer
 web/node_modules/
 web/dist/
+
+# built viewer (produced by `npm run build` in web/)
+src/plumbline/viewer_dist/
