@@ -138,3 +138,14 @@ def test_store_saves_lists_and_resolves_runs(suite, store):
         store.resolve("latest~5")
     with pytest.raises(StoreError, match="no run matches"):
         store.resolve("zzz")
+
+
+def test_run_ids_sort_by_creation_time_even_within_one_second():
+    from datetime import datetime, timedelta, timezone
+
+    from plumbline.store import new_run_id
+
+    start = datetime(2026, 5, 1, 12, 0, 0, tzinfo=timezone.utc)
+    ids = [new_run_id(start + timedelta(milliseconds=7 * i)) for i in range(100)]
+    assert ids == sorted(ids)
+    assert all(len(i) == len("r_20260501_120000_abcdef") for i in ids)

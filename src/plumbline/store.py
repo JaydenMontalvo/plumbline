@@ -122,8 +122,15 @@ def cache_key(*parts: Any) -> str:
 
 
 def new_run_id(now: datetime | None = None) -> str:
+    """A run id that sorts by creation time.
+
+    The suffix is milliseconds (3 hex digits) then 3 random hex digits, so two
+    runs started within the same second still order correctly and `latest`
+    means what it says.
+    """
     now = now or datetime.now(timezone.utc)
-    return f"r_{now:%Y%m%d}_{now:%H%M%S}_{secrets.token_hex(3)}"
+    millis = now.microsecond // 1000
+    return f"r_{now:%Y%m%d}_{now:%H%M%S}_{millis:03x}{secrets.token_hex(2)[:3]}"
 
 
 def utc_now_iso() -> str:

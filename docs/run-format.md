@@ -9,7 +9,7 @@ between them. `schema` is bumped on any breaking change.
 | Field | Type | Meaning |
 |---|---|---|
 | `schema` | int | Format version. Currently `1`. |
-| `id` | string | `r_<UTC yyyymmdd>_<hhmmss>_<6 hex>`, sortable by time. |
+| `id` | string | `r_<UTC yyyymmdd>_<hhmmss>_<6 hex>`. The hex part is milliseconds then random digits, so ids sort by creation time. |
 | `suite` | string | Suite name from the suite file. |
 | `created_at` | string | ISO 8601 UTC timestamp. |
 | `git` | object or null | `{commit, branch, dirty}` of the working tree the run was made from. |
