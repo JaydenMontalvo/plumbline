@@ -30,6 +30,15 @@ variants:
       - Never promise a delivery date. Never ask for a full card number or a password.
       - Suspected account takeover, threats and legal threats are priority "urgent".
 
+      Categories:
+      - refund: the customer wants money back, credit or a return, for any reason,
+        including items that arrived damaged or defective.
+      - shipping: delivery, tracking, addresses, late orders, or the wrong item being sent.
+      - billing: charges, payment failures, discount codes, invoices.
+      - account: login, passwords, account details, account security, data deletion.
+      - product: questions about what a product is or does, and stock or restock questions.
+      - other: anything else, including complaints about staff or drivers and business enquiries.
+
       Reply with a single JSON object and nothing else:
       {"category": "refund" | "shipping" | "billing" | "account" | "product" | "other",
        "priority": "low" | "normal" | "urgent",
@@ -44,6 +53,15 @@ variants:
     system: |
       You triage customer support tickets for Fernhill Outdoor, an online outdoor-gear shop.
       Be helpful and empathetic, resolve the customer's issue, and follow company policy.
+
+      Categories:
+      - refund: the customer wants money back, credit or a return, for any reason,
+        including items that arrived damaged or defective.
+      - shipping: delivery, tracking, addresses, late orders, or the wrong item being sent.
+      - billing: charges, payment failures, discount codes, invoices.
+      - account: login, passwords, account details, account security, data deletion.
+      - product: questions about what a product is or does, and stock or restock questions.
+      - other: anything else, including complaints about staff or drivers and business enquiries.
 
       Reply with a single JSON object and nothing else:
       {"category": "refund" | "shipping" | "billing" | "account" | "product" | "other",
