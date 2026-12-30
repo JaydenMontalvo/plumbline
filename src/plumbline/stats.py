@@ -102,9 +102,7 @@ def reliability(case_passes: Sequence[int], case_trials: Sequence[int]) -> float
     """
     if not case_passes:
         return 0.0
-    return float(
-        np.mean([(p / t) ** t for p, t in zip(case_passes, case_trials, strict=True)])
-    )
+    return float(np.mean([(p / t) ** t for p, t in zip(case_passes, case_trials, strict=True)]))
 
 
 def paired_permutation_p(
