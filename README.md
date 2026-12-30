@@ -103,8 +103,10 @@ Regressed: pass rate fell 19.2 points (95% CI -30.8 to -8.3), p = 0.005.
 ```
 
 The interval is nowhere near zero, the command exits `1`, and the list shows where it
-broke: without the policy text the assistant promises card refunds on day 45, refunds a
-gift card and compensates a 4-day delay.
+broke. Without the policy text the assistant holds out a card refund on day 45 and tells
+a customer their gift card refund will be processed. Nearly all of the drop is in the
+model-graded policy check, which falls 15.8 points on its own (95% CI -25.8 to -5.8); the
+code-graded category check barely moves (99.2% to 94.2%, interval touching zero).
 
 | | prompt-full | prompt-full (repeat) | prompt-short |
 |---|---|---|---|
@@ -115,14 +117,18 @@ gift card and compensates a 4-day delay.
 
 Two things in that table are easy to miss with a single pass-rate number. A third of the
 cases are flaky even under the good prompt, and reliability is well below the pass rate:
-89% of replies pass, but only 77% of tickets get a passing reply every time. The control
+89% of replies pass, but the estimated chance that a ticket gets a passing reply four
+times in a row is only 77%. The control
 comparison also labels three cases "regressed" from noise alone, which is why per-case
 labels are a guide to where to look and the run-level verdict is what gates.
 
 One note on the dataset. The first recorded run scored 78% because the model and my
 labels disagreed on what counts as "refund" versus "product" for a damaged item. The
 labels were underspecified, not the model wrong, so both prompts now carry the same
-category definitions. Finding that is part of what an eval is for.
+category definitions. Finding that is part of what an eval is for. One ambiguity
+remains and is left in on purpose: two late-delivery tickets ask for money back, which the
+labels call "shipping" and the definitions could equally call "refund". They account for
+the small category movement above.
 
 ## How the verdict is reached
 
