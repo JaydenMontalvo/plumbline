@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import csv
 import io
-import json
 import random
 from typing import Any
 
@@ -43,7 +42,9 @@ def judged_trials(run: dict[str, Any]) -> list[dict[str, Any]]:
                 {
                     "case_id": case["id"],
                     "trial": index,
-                    "input": json.dumps(case["vars"], ensure_ascii=False),
+                    # One "name: value" line per variable reads better in a
+                    # spreadsheet cell than a JSON blob does.
+                    "input": "\n".join(f"{k}: {v}" for k, v in case["vars"].items()),
                     "expected": case["expected"] or "",
                     "output": trial["output"],
                     "judge_passed": all(g["passed"] for g in verdicts),

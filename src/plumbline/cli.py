@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import csv
+import io
 import json
 import sys
 import webbrowser
@@ -142,7 +144,7 @@ def cmd_labels(args: argparse.Namespace, store: Store) -> int:
     run = store.load_run(store.resolve(args.run))
     sheet = label_sheet(run, args.n, args.seed)
     args.output.write_text(sheet, encoding="utf-8", newline="")
-    rows = sheet.count("\n") - 1
+    rows = sum(1 for _ in csv.reader(io.StringIO(sheet))) - 1  # cells can span lines
     print(f"Wrote {rows} outputs from {run['id']} to {args.output}")
     print("Fill the human_pass column with pass or fail, then run:")
     print(f"  plumb calibrate {args.output} --run {run['id']}")
@@ -179,9 +181,15 @@ def cmd_view(args: argparse.Namespace, store: Store) -> int:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
-        # Model output is arbitrary Unicode; a legacy console code page must not crash a report.
+        # Model output is arbitrary Unicode. A console keeps its own code page
+        # (with replacement, so a report never crashes); anything piped or
+        # redirected is UTF-8, so a Markdown report written on Windows is not
+        # mangled when it is posted somewhere else.
         if hasattr(stream, "reconfigure"):
-            stream.reconfigure(errors="replace")
+            if stream.isatty():
+                stream.reconfigure(errors="replace")
+            else:
+                stream.reconfigure(encoding="utf-8")
     try:
         return args.func(args, Store())
     except (SuiteError, StoreError, CalibrationError, ProviderError, OSError) as exc:

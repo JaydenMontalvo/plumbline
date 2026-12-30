@@ -25,6 +25,7 @@ def test_sheet_is_blind_and_reproducible(run):
     assert len(rows) == 8
     assert set(rows[0]) == {"case_id", "trial", "input", "expected", "output", "human_pass"}
     assert all(row["human_pass"] == "" for row in rows)
+    assert all(row["input"] == f"q: {row['case_id']}" for row in rows)
     assert "looks right" not in sheet and "judge" not in sheet
     assert sheet == label_sheet(run, n=8, seed=3)
     assert sheet != label_sheet(run, n=8, seed=4)
