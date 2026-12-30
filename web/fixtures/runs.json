@@ -1,0 +1,162 @@
+[
+ {
+  "schema": 1,
+  "id": "r_20261228_154207_571463",
+  "suite": "support-triage",
+  "created_at": "2026-12-28T15:42:07Z",
+  "git": {
+   "commit": "52cf6ef9d9569cda6f03553ded03cbc4afa59e27",
+   "branch": "concise-prompt",
+   "dirty": false
+  },
+  "variant": {
+   "name": "prompt-v2",
+   "provider": "claude-code",
+   "model": "claude-sonnet-5-6",
+   "prompt_hash": "a919d66384dc",
+   "params": {
+    "max_turns": 1
+   }
+  },
+  "judge": {
+   "provider": "claude-code",
+   "model": "claude-sonnet-5-6",
+   "rubric_hash": "661e4c65f21f"
+  },
+  "dataset_hash": "55f8a3d3aa8d",
+  "trials": 5,
+  "summary": {
+   "n_cases": 40,
+   "pass_rate": 0.92,
+   "ci": [
+    0.86,
+    0.97
+   ],
+   "reliability": 0.8,
+   "flaky_cases": 8,
+   "errors": 0,
+   "mean_latency_ms": 2411.4,
+   "cost_usd": 0.4377
+  }
+ },
+ {
+  "schema": 1,
+  "id": "r_20261228_101544_fcf2e6",
+  "suite": "support-triage",
+  "created_at": "2026-12-28T10:15:44Z",
+  "git": {
+   "commit": "3e1c8ea5197b1b5cbf6307a689390b833c34577a",
+   "branch": "concise-prompt",
+   "dirty": true
+  },
+  "variant": {
+   "name": "prompt-v2",
+   "provider": "claude-code",
+   "model": "claude-haiku-4-5",
+   "prompt_hash": "a919d66384dc",
+   "params": {
+    "max_turns": 1
+   }
+  },
+  "judge": {
+   "provider": "claude-code",
+   "model": "claude-sonnet-5-6",
+   "rubric_hash": "661e4c65f21f"
+  },
+  "dataset_hash": "55f8a3d3aa8d",
+  "trials": 5,
+  "summary": {
+   "n_cases": 40,
+   "pass_rate": 0.75,
+   "ci": [
+    0.64,
+    0.855
+   ],
+   "reliability": 0.575,
+   "flaky_cases": 13,
+   "errors": 2,
+   "mean_latency_ms": 1119.9,
+   "cost_usd": 0.1422
+  }
+ },
+ {
+  "schema": 1,
+  "id": "r_20261227_160358_b6a3a7",
+  "suite": "support-triage",
+  "created_at": "2026-12-27T16:03:58Z",
+  "git": {
+   "commit": "71d56256c23f7e2bdf32e9fbc6c983eb4efac01d",
+   "branch": "main",
+   "dirty": false
+  },
+  "variant": {
+   "name": "prompt-v1",
+   "provider": "claude-code",
+   "model": "claude-sonnet-5-6",
+   "prompt_hash": "5f528e07de2b",
+   "params": {
+    "max_turns": 1
+   }
+  },
+  "judge": {
+   "provider": "claude-code",
+   "model": "claude-sonnet-5-6",
+   "rubric_hash": "661e4c65f21f"
+  },
+  "dataset_hash": "55f8a3d3aa8d",
+  "trials": 5,
+  "summary": {
+   "n_cases": 40,
+   "pass_rate": 0.915,
+   "ci": [
+    0.85,
+    0.97
+   ],
+   "reliability": 0.8,
+   "flaky_cases": 8,
+   "errors": 2,
+   "mean_latency_ms": 2506.7,
+   "cost_usd": 0.4725
+  }
+ },
+ {
+  "schema": 1,
+  "id": "r_20261226_091412_021ace",
+  "suite": "support-triage",
+  "created_at": "2026-12-26T09:14:12Z",
+  "git": {
+   "commit": "71d56256c23f7e2bdf32e9fbc6c983eb4efac01d",
+   "branch": "main",
+   "dirty": false
+  },
+  "variant": {
+   "name": "prompt-v1",
+   "provider": "claude-code",
+   "model": "claude-haiku-4-5",
+   "prompt_hash": "5f528e07de2b",
+   "params": {
+    "max_turns": 1
+   }
+  },
+  "judge": {
+   "provider": "claude-code",
+   "model": "claude-sonnet-5-6",
+   "rubric_hash": "661e4c65f21f"
+  },
+  "dataset_hash": "55f8a3d3aa8d",
+  "trials": 5,
+  "summary": {
+   "n_cases": 40,
+   "pass_rate": 0.895,
+   "ci": [
+    0.815,
+    0.955
+   ],
+   "reliability": 0.75,
+   "flaky_cases": 9,
+   "errors": 0,
+   "mean_latency_ms": 1197.1,
+   "cost_usd": 0.1586
+  }
+ }
+]

@@ -1,0 +1,32 @@
+.filter {
+  width: 280px;
+}
+
+.selection {
+  color: var(--text-2);
+}
+
+.check {
+  width: 30px;
+}
+
+.passRate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.noMatch {
+  padding: 24px 0;
+  color: var(--text-2);
+}
+
+.flagged {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.zero {
+  color: var(--text-3);
+}

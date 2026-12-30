@@ -1,0 +1,76 @@
+.figure {
+  max-width: 920px;
+}
+
+.plot {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  font-family: var(--font-mono);
+}
+
+.band {
+  fill: var(--bg-sunken);
+}
+
+.bandEdge {
+  stroke: var(--border-strong);
+  stroke-dasharray: 2 3;
+}
+
+.axis {
+  stroke: var(--border-strong);
+}
+
+.zero {
+  stroke: var(--text-2);
+}
+
+.tickLabel {
+  fill: var(--text-3);
+  font-size: 11px;
+}
+
+.note {
+  fill: var(--text-3);
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+
+.interval {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.estimate {
+  fill: currentColor;
+}
+
+.boundLabel {
+  fill: var(--text-2);
+  font-size: 12px;
+}
+
+.estimateLabel {
+  fill: currentColor;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.neutral {
+  color: var(--text);
+}
+
+.regressed {
+  color: var(--fail);
+}
+
+.improved {
+  color: var(--pass);
+}
+
+.caption {
+  margin-top: 6px;
+  color: var(--text-3);
+  font-size: var(--text-small);
+}

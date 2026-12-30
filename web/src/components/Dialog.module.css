@@ -1,0 +1,22 @@
+.dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: min(560px, calc(100vh - 96px));
+  margin-top: 72px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow-popover);
+  overflow: hidden;
+}
+
+.dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}

@@ -6,7 +6,9 @@ pass rate alone cannot:
 1. Did this prompt or model change actually make things worse, or is the difference noise?
 2. Can you trust the AI judge that is doing the grading?
 
-<!-- SCREENSHOT -->
+![The compare screen: a regression verdict with its interval plot, metrics and the cases that changed](docs/compare.jpg)
+
+*The viewer comparing the two prompt versions from the worked example below, on real recorded runs.*
 
 ## Why
 

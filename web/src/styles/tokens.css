@@ -1,0 +1,87 @@
+/*
+ * Design tokens. Greys are a single cool-neutral OKLCH ramp. The accent is
+ * reserved for selection and focus. Pass and fail are blue and orange so the
+ * pair survives red-green colour blindness; every use also carries a glyph
+ * and a word or sign. src/styles/tokens.test.ts checks text contrast.
+ */
+
+:root {
+  color-scheme: light;
+
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --text-size: 13px;
+  --text-small: 12px;
+  --text-micro: 11px;
+
+  --radius: 3px;
+  --topbar-h: 40px;
+  --page-x: 20px;
+  --row-h: 30px;
+  --cell-x: 8px;
+  --ease: 120ms ease-out;
+
+  --bg: oklch(0.99 0.002 250);
+  --bg-sunken: oklch(0.968 0.003 250);
+  --bg-hover: oklch(0.95 0.004 250);
+  --border: oklch(0.905 0.004 250);
+  --border-strong: oklch(0.8 0.006 250);
+  --text: oklch(0.25 0.01 250);
+  --text-2: oklch(0.42 0.01 250);
+  --text-3: oklch(0.5 0.01 250);
+
+  --accent: oklch(0.5 0.085 215);
+  --accent-fill: oklch(0.95 0.022 215);
+
+  --pass: oklch(0.45 0.13 255);
+  --pass-fill: oklch(0.945 0.027 255);
+  --pass-line: oklch(0.76 0.075 255);
+
+  --fail: oklch(0.49 0.15 40);
+  --fail-fill: oklch(0.95 0.028 50);
+  --fail-line: oklch(0.77 0.095 45);
+
+  --shadow-popover: 0 6px 24px oklch(0.2 0.01 250 / 0.14);
+  --backdrop: oklch(0.2 0.01 250 / 0.28);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: oklch(0.175 0.004 250);
+  --bg-sunken: oklch(0.212 0.005 250);
+  --bg-hover: oklch(0.25 0.006 250);
+  --border: oklch(0.285 0.006 250);
+  --border-strong: oklch(0.41 0.008 250);
+  --text: oklch(0.93 0.004 250);
+  --text-2: oklch(0.77 0.006 250);
+  --text-3: oklch(0.67 0.008 250);
+
+  --accent: oklch(0.75 0.085 215);
+  --accent-fill: oklch(0.275 0.032 215);
+
+  --pass: oklch(0.77 0.1 255);
+  --pass-fill: oklch(0.265 0.042 255);
+  --pass-line: oklch(0.46 0.08 255);
+
+  --fail: oklch(0.77 0.12 50);
+  --fail-fill: oklch(0.275 0.042 45);
+  --fail-line: oklch(0.49 0.09 45);
+
+  --shadow-popover: 0 6px 24px oklch(0 0 0 / 0.5);
+  --backdrop: oklch(0 0 0 / 0.5);
+}
+
+:root[data-density='comfortable'] {
+  --row-h: 38px;
+  --cell-x: 10px;
+}
+
+/* Thirteen columns of runs have to fit a 1024px window without scrolling sideways. */
+@media (max-width: 1100px) {
+  :root {
+    --page-x: 14px;
+    --cell-x: 6px;
+  }
+}

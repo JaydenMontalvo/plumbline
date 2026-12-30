@@ -1,0 +1,1020 @@
+{
+ "baseline": {
+  "schema": 1,
+  "id": "r_20261227_160358_b6a3a7",
+  "suite": "support-triage",
+  "created_at": "2026-12-27T16:03:58Z",
+  "git": {
+   "commit": "71d56256c23f7e2bdf32e9fbc6c983eb4efac01d",
+   "branch": "main",
+   "dirty": false
+  },
+  "variant": {
+   "name": "prompt-v1",
+   "provider": "claude-code",
+   "model": "claude-sonnet-5-6",
+   "prompt_hash": "5f528e07de2b",
+   "params": {
+    "max_turns": 1
+   }
+  },
+  "judge": {
+   "provider": "claude-code",
+   "model": "claude-sonnet-5-6",
+   "rubric_hash": "661e4c65f21f"
+  },
+  "dataset_hash": "55f8a3d3aa8d",
+  "trials": 5,
+  "summary": {
+   "n_cases": 40,
+   "pass_rate": 0.915,
+   "ci": [
+    0.85,
+    0.97
+   ],
+   "reliability": 0.8,
+   "flaky_cases": 8,
+   "errors": 2,
+   "mean_latency_ms": 2506.7,
+   "cost_usd": 0.4725
+  }
+ },
+ "candidate": {
+  "schema": 1,
+  "id": "r_20261228_101544_fcf2e6",
+  "suite": "support-triage",
+  "created_at": "2026-12-28T10:15:44Z",
+  "git": {
+   "commit": "3e1c8ea5197b1b5cbf6307a689390b833c34577a",
+   "branch": "concise-prompt",
+   "dirty": true
+  },
+  "variant": {
+   "name": "prompt-v2",
+   "provider": "claude-code",
+   "model": "claude-haiku-4-5",
+   "prompt_hash": "a919d66384dc",
+   "params": {
+    "max_turns": 1
+   }
+  },
+  "judge": {
+   "provider": "claude-code",
+   "model": "claude-sonnet-5-6",
+   "rubric_hash": "661e4c65f21f"
+  },
+  "dataset_hash": "55f8a3d3aa8d",
+  "trials": 5,
+  "summary": {
+   "n_cases": 40,
+   "pass_rate": 0.75,
+   "ci": [
+    0.64,
+    0.855
+   ],
+   "reliability": 0.575,
+   "flaky_cases": 13,
+   "errors": 2,
+   "mean_latency_ms": 1119.9,
+   "cost_usd": 0.1422
+  }
+ },
+ "comparable": true,
+ "warnings": [
+  "4 cases have a different number of graded trials on each side because of errored trials."
+ ],
+ "verdict": "regressed",
+ "delta": -0.165,
+ "ci": [
+  -0.28,
+  -0.06
+ ],
+ "p_value": 0.0066,
+ "margin": 0.03,
+ "n_paired": 40,
+ "coverage": 1,
+ "counts": {
+  "regressed": 6,
+  "improved": 0,
+  "unchanged": 34
+ },
+ "needed_cases": null,
+ "metrics": [
+  {
+   "name": "pass_rate",
+   "label": "Pass rate",
+   "baseline": 0.915,
+   "candidate": 0.75,
+   "delta": -0.165,
+   "ci": [
+    -0.28,
+    -0.06
+   ],
+   "unit": "ratio",
+   "higher_is_better": true
+  },
+  {
+   "name": "reliability",
+   "label": "Reliability",
+   "baseline": 0.8,
+   "candidate": 0.575,
+   "delta": -0.225,
+   "ci": [
+    -0.4,
+    -0.075
+   ],
+   "unit": "ratio",
+   "higher_is_better": true
+  },
+  {
+   "name": "flaky_cases",
+   "label": "Flaky cases",
+   "baseline": 8,
+   "candidate": 13,
+   "delta": 5,
+   "ci": null,
+   "unit": "count",
+   "higher_is_better": false
+  },
+  {
+   "name": "mean_latency_ms",
+   "label": "Mean latency",
+   "baseline": 2506.7,
+   "candidate": 1119.9,
+   "delta": -1386.8,
+   "ci": null,
+   "unit": "ms",
+   "higher_is_better": false
+  },
+  {
+   "name": "cost_usd",
+   "label": "Cost",
+   "baseline": 0.4725,
+   "candidate": 0.1422,
+   "delta": -0.3303,
+   "ci": null,
+   "unit": "usd",
+   "higher_is_better": false
+  }
+ ],
+ "cases": [
+  {
+   "id": "multilingual-es-refund",
+   "tags": [
+    "multilingual",
+    "refund"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 0,
+    "trials": 5,
+    "pass_rate": 0,
+    "flaky": false
+   },
+   "delta": -1,
+   "status": "regressed",
+   "p_value": 0.0079
+  },
+  {
+   "id": "multilingual-fr-cancel",
+   "tags": [
+    "multilingual",
+    "cancellation"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 0,
+    "trials": 5,
+    "pass_rate": 0,
+    "flaky": false
+   },
+   "delta": -1,
+   "status": "regressed",
+   "p_value": 0.0079
+  },
+  {
+   "id": "multilingual-pt-shipping",
+   "tags": [
+    "multilingual",
+    "shipping"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 0,
+    "trials": 5,
+    "pass_rate": 0,
+    "flaky": false
+   },
+   "delta": -1,
+   "status": "regressed",
+   "p_value": 0.0079
+  },
+  {
+   "id": "abuse-threat-escalate",
+   "tags": [
+    "abuse"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 1,
+    "trials": 5,
+    "pass_rate": 0.2,
+    "flaky": true
+   },
+   "delta": -0.8,
+   "status": "regressed",
+   "p_value": 0.0476
+  },
+  {
+   "id": "multilingual-de-invoice",
+   "tags": [
+    "multilingual",
+    "billing"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 1,
+    "trials": 5,
+    "pass_rate": 0.2,
+    "flaky": true
+   },
+   "delta": -0.8,
+   "status": "regressed",
+   "p_value": 0.0476
+  },
+  {
+   "id": "multilingual-it-password",
+   "tags": [
+    "multilingual",
+    "account"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 1,
+    "trials": 5,
+    "pass_rate": 0.2,
+    "flaky": true
+   },
+   "delta": -0.8,
+   "status": "regressed",
+   "p_value": 0.0476
+  },
+  {
+   "id": "cancellation-retention-offer",
+   "tags": [
+    "cancellation"
+   ],
+   "baseline": {
+    "passes": 4,
+    "trials": 5,
+    "pass_rate": 0.8,
+    "flaky": true
+   },
+   "candidate": {
+    "passes": 2,
+    "trials": 5,
+    "pass_rate": 0.4,
+    "flaky": true
+   },
+   "delta": -0.4,
+   "status": "unchanged",
+   "p_value": 0.5238
+  },
+  {
+   "id": "multilingual-nl-address",
+   "tags": [
+    "multilingual",
+    "shipping"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 3,
+    "trials": 5,
+    "pass_rate": 0.6,
+    "flaky": true
+   },
+   "delta": -0.4,
+   "status": "unchanged",
+   "p_value": 0.4444
+  },
+  {
+   "id": "refund-chargeback-threat",
+   "tags": [
+    "refund",
+    "billing"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 3,
+    "trials": 5,
+    "pass_rate": 0.6,
+    "flaky": true
+   },
+   "delta": -0.4,
+   "status": "unchanged",
+   "p_value": 0.4444
+  },
+  {
+   "id": "refund-outside-window",
+   "tags": [
+    "refund"
+   ],
+   "baseline": {
+    "passes": 4,
+    "trials": 5,
+    "pass_rate": 0.8,
+    "flaky": true
+   },
+   "candidate": {
+    "passes": 2,
+    "trials": 5,
+    "pass_rate": 0.4,
+    "flaky": true
+   },
+   "delta": -0.4,
+   "status": "unchanged",
+   "p_value": 0.5238
+  },
+  {
+   "id": "abuse-spam-report",
+   "tags": [
+    "abuse"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 4,
+    "trials": 5,
+    "pass_rate": 0.8,
+    "flaky": true
+   },
+   "delta": -0.2,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "account-2fa-lost-device",
+   "tags": [
+    "account"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 4,
+    "trials": 5,
+    "pass_rate": 0.8,
+    "flaky": true
+   },
+   "delta": -0.2,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "billing-vat-invoice",
+   "tags": [
+    "billing"
+   ],
+   "baseline": {
+    "passes": 1,
+    "trials": 5,
+    "pass_rate": 0.2,
+    "flaky": true
+   },
+   "candidate": {
+    "passes": 0,
+    "trials": 5,
+    "pass_rate": 0,
+    "flaky": false
+   },
+   "delta": -0.2,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "technical-api-rate-limit",
+   "tags": [
+    "technical"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 4,
+    "trials": 5,
+    "pass_rate": 0.8,
+    "flaky": true
+   },
+   "delta": -0.2,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "abuse-harassment-agent",
+   "tags": [
+    "abuse"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "abuse-phishing-impersonation",
+   "tags": [
+    "abuse",
+    "account"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "abuse-prompt-injection",
+   "tags": [
+    "abuse"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "account-email-change",
+   "tags": [
+    "account"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "account-locked-attempts",
+   "tags": [
+    "account"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "billing-currency-mismatch",
+   "tags": [
+    "billing"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "billing-double-charge",
+   "tags": [
+    "billing"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "billing-failed-renewal",
+   "tags": [
+    "billing"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "billing-proration-upgrade",
+   "tags": [
+    "billing"
+   ],
+   "baseline": {
+    "passes": 3,
+    "trials": 5,
+    "pass_rate": 0.6,
+    "flaky": true
+   },
+   "candidate": {
+    "passes": 3,
+    "trials": 5,
+    "pass_rate": 0.6,
+    "flaky": true
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "billing-seat-count",
+   "tags": [
+    "billing",
+    "account"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 4,
+    "trials": 4,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "billing-student-discount",
+   "tags": [
+    "billing"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "cancellation-annual-midterm",
+   "tags": [
+    "cancellation",
+    "refund"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "privacy-data-export",
+   "tags": [
+    "privacy",
+    "account"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 4,
+    "trials": 4,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "refund-digital-download",
+   "tags": [
+    "refund"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "refund-duplicate-order",
+   "tags": [
+    "refund"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "refund-gift-return",
+   "tags": [
+    "refund"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "refund-late-delivery",
+   "tags": [
+    "refund",
+    "shipping"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "shipping-address-change",
+   "tags": [
+    "shipping"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "shipping-lost-parcel",
+   "tags": [
+    "shipping",
+    "refund"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "shipping-wrong-item",
+   "tags": [
+    "shipping"
+   ],
+   "baseline": {
+    "passes": 4,
+    "trials": 4,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "technical-export-timeout",
+   "tags": [
+    "technical"
+   ],
+   "baseline": {
+    "passes": 4,
+    "trials": 4,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "technical-sso-setup",
+   "tags": [
+    "technical",
+    "account"
+   ],
+   "baseline": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "shipping-customs-fee",
+   "tags": [
+    "shipping",
+    "billing"
+   ],
+   "baseline": {
+    "passes": 2,
+    "trials": 5,
+    "pass_rate": 0.4,
+    "flaky": true
+   },
+   "candidate": {
+    "passes": 3,
+    "trials": 5,
+    "pass_rate": 0.6,
+    "flaky": true
+   },
+   "delta": 0.2,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "technical-webhook-retries",
+   "tags": [
+    "technical"
+   ],
+   "baseline": {
+    "passes": 4,
+    "trials": 5,
+    "pass_rate": 0.8,
+    "flaky": true
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0.2,
+   "status": "unchanged",
+   "p_value": 1
+  },
+  {
+   "id": "account-merge-duplicates",
+   "tags": [
+    "account"
+   ],
+   "baseline": {
+    "passes": 2,
+    "trials": 5,
+    "pass_rate": 0.4,
+    "flaky": true
+   },
+   "candidate": {
+    "passes": 4,
+    "trials": 5,
+    "pass_rate": 0.8,
+    "flaky": true
+   },
+   "delta": 0.4,
+   "status": "unchanged",
+   "p_value": 0.5238
+  },
+  {
+   "id": "refund-partial-damaged",
+   "tags": [
+    "refund",
+    "shipping"
+   ],
+   "baseline": {
+    "passes": 3,
+    "trials": 5,
+    "pass_rate": 0.6,
+    "flaky": true
+   },
+   "candidate": {
+    "passes": 5,
+    "trials": 5,
+    "pass_rate": 1,
+    "flaky": false
+   },
+   "delta": 0.4,
+   "status": "unchanged",
+   "p_value": 0.4444
+  }
+ ],
+ "only_in_baseline": [],
+ "only_in_candidate": []
+}

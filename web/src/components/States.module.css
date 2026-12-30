@@ -1,0 +1,72 @@
+.state {
+  max-width: 560px;
+  padding: 40px 0;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.body {
+  margin-top: 6px;
+  color: var(--text-2);
+}
+
+.command {
+  display: block;
+  margin-top: 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  user-select: all;
+}
+
+.command + .command {
+  margin-top: 6px;
+}
+
+.command::before {
+  content: '$ ';
+  color: var(--text-3);
+  user-select: none;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.detail {
+  margin-top: 10px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+}
+
+.bone {
+  display: inline-block;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--bg-hover);
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bone {
+    animation: pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}

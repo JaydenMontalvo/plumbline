@@ -1,0 +1,90 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: var(--topbar-h);
+  padding: 0 var(--page-x);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.mark {
+  color: var(--text-2);
+}
+
+.nav {
+  display: flex;
+  align-self: stretch;
+  gap: 2px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  color: var(--text-2);
+  text-decoration: none;
+  /* The underline sits on the bar's own border. */
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color var(--ease);
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+.link[aria-current='page'] {
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--text);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.palette {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  margin-right: 8px;
+  padding: 0 6px 0 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: border-color var(--ease);
+}
+
+.palette:hover {
+  border-color: var(--border-strong);
+  color: var(--text-2);
+}
+
+.fixtures {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}

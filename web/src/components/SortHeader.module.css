@@ -1,0 +1,40 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  margin: 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+/* Keeps the label flush with the right-aligned numbers below it. */
+.button[data-numeric='true'] {
+  flex-direction: row-reverse;
+}
+
+.button:hover,
+.button[data-active='true'] {
+  color: var(--text);
+}
+
+.caret {
+  flex: none;
+  opacity: 0;
+}
+
+.button:hover .caret {
+  opacity: 0.45;
+}
+
+.button[data-active='true'] .caret {
+  opacity: 1;
+}
+
+.caret[data-dir='asc'] {
+  transform: rotate(180deg);
+}

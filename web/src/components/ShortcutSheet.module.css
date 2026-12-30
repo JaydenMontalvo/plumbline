@@ -1,0 +1,41 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sheet {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.scroll {
+  overflow-y: auto;
+  padding: 4px 14px 12px;
+}
+
+.sheet th {
+  padding: 12px 0 4px;
+  color: var(--text-3);
+  font-size: var(--text-micro);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.sheet td {
+  height: 26px;
+  border-bottom: 1px solid var(--border);
+}
+
+.keys {
+  width: 120px;
+  white-space: nowrap;
+}
+
+.keys kbd + kbd {
+  margin-left: 4px;
+}

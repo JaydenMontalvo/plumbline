@@ -1,0 +1,117 @@
+.header {
+  padding: 16px 0 0;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.meta {
+  margin-top: 4px;
+  color: var(--text-2);
+}
+
+.sentence {
+  max-width: 920px;
+  margin: 22px 0 6px;
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+.sentence strong {
+  font-weight: 600;
+}
+
+.explain {
+  max-width: 720px;
+  color: var(--text-2);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 0 48px;
+  align-items: start;
+  max-width: 1180px;
+}
+
+.confusion {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.confusion th,
+.confusion td {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+}
+
+.confusion thead th,
+.confusion tbody th {
+  color: var(--text-2);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.confusion thead th {
+  text-align: right;
+}
+
+.confusion td {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.confusion .corner {
+  border-top-color: transparent;
+  border-left-color: transparent;
+}
+
+.agree {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.disagree {
+  background: var(--bg-sunken);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cellNote {
+  display: block;
+  color: var(--text-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.confusion td:has(.cellNote) {
+  height: 52px;
+}
+
+.total {
+  color: var(--text-2);
+}
+
+.barCell {
+  width: 140px;
+}
+
+.measureNote {
+  min-width: 180px;
+  color: var(--text-3);
+}
+
+.rationale {
+  min-width: 260px;
+  max-width: 520px;
+  color: var(--text-2);
+}

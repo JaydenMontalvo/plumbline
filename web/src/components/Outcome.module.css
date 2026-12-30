@@ -1,0 +1,38 @@
+.outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.outcome svg {
+  flex: none;
+}
+
+.pass,
+.improved {
+  color: var(--pass);
+}
+
+.fail,
+.regressed {
+  color: var(--fail);
+}
+
+.error,
+.unchanged {
+  color: var(--text-3);
+}
+
+.error {
+  font-weight: 500;
+}
+
+.flaky {
+  color: var(--text-2);
+}
+
+.numeric {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+}

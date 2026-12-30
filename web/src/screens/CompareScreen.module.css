@@ -1,0 +1,187 @@
+.context {
+  --context-h: 86px;
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--context-h);
+  margin: 0 calc(var(--page-x) * -1);
+  padding: 0 var(--page-x);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.sides {
+  border-collapse: collapse;
+}
+
+.sides th {
+  height: 20px;
+  padding: 0 18px 0 0;
+  color: var(--text-3);
+  font-size: var(--text-micro);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sides td {
+  height: 24px;
+  padding: 0 18px 0 0;
+  white-space: nowrap;
+}
+
+.sides tbody th {
+  width: 84px;
+  color: var(--text-2);
+  font-size: var(--text-small);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Fields that differ between the two runs carry the emphasis. */
+.same {
+  color: var(--text-3);
+}
+
+.coverage {
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.verdict {
+  padding: 22px 0 6px;
+}
+
+.warnings {
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  max-width: 920px;
+}
+
+.warnings h2 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-small);
+}
+
+.warnings li {
+  color: var(--text-2);
+}
+
+.sentence {
+  max-width: 920px;
+  margin-bottom: 18px;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.regressed {
+  color: var(--fail);
+}
+
+.improved {
+  color: var(--pass);
+}
+
+.label svg {
+  width: 15px;
+  height: 15px;
+  margin-right: 6px;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.countButton {
+  padding: 1px 5px;
+  margin: 0 -5px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-weight: 500;
+  text-decoration: underline dotted var(--border-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.countButton:hover {
+  background: var(--bg-hover);
+}
+
+.countButton[aria-pressed='true'] {
+  background: var(--accent-fill);
+  text-decoration-color: transparent;
+}
+
+.metrics {
+  max-width: 920px;
+}
+
+.casesBar {
+  margin-top: 20px;
+}
+
+.plotSpace {
+  height: 150px;
+}
+
+.cases {
+  --sticky-top: calc(var(--topbar-h) + 86px);
+  max-width: 1240px;
+}
+
+.side {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fraction {
+  min-width: 26px;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+}
+
+.noMatch {
+  padding: 24px 0;
+  color: var(--text-2);
+}
+
+@media (max-width: 1180px) {
+  .sides th,
+  .sides td {
+    padding-right: 12px;
+  }
+
+  .provider {
+    display: none;
+  }
+}
