@@ -1,0 +1,67 @@
+# Viewer API
+
+`plumb view` serves the web viewer and a small read-only JSON API on localhost.
+All statistics are computed in Python; the viewer only displays them.
+
+## `GET /api/runs`
+
+Array of run headers, newest first. A run header is a run (see
+[run-format.md](run-format.md)) without its `cases` field.
+
+## `GET /api/runs/{id}`
+
+The full run file. `404` with `{"error": "..."}` when the id is unknown.
+
+## `GET /api/compare?baseline={id}&candidate={id}`
+
+A paired comparison of two runs.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `baseline`, `candidate` | run header | The two runs. |
+| `comparable` | bool | False when the runs share no cases. |
+| `warnings` | string[] | Reasons to distrust the comparison: different dataset hash, different judge, different trial counts, few paired cases. |
+| `verdict` | string | `regressed`, `improved`, `no_change` or `inconclusive`. |
+| `delta` | number | Candidate pass rate minus baseline pass rate, over paired cases. |
+| `ci` | [number, number] | 95% paired bootstrap interval for `delta`. |
+| `p_value` | number | Two-sided sign-flip permutation test on the per-case differences. |
+| `margin` | number | Equivalence margin. `no_change` means the whole interval lies inside `±margin`. |
+| `n_paired` | int | Cases present in both runs. |
+| `counts` | object | `{regressed, improved, unchanged}` case counts. |
+| `needed_cases` | int or null | For `inconclusive`: estimated paired cases needed to detect a difference of `margin` at 80% power. |
+| `metrics` | array | `{name, label, baseline, candidate, delta, ci, unit, higher_is_better}`. `ci` is null where no interval is computed. Names: `pass_rate`, `reliability`, `flaky_cases`, `mean_latency_ms`, `cost_usd`. `unit` is `ratio`, `count`, `ms` or `usd`. |
+| `cases` | array | Paired cases, worst regression first, see below. |
+| `only_in_baseline`, `only_in_candidate` | string[] | Unpaired case ids. |
+
+### `cases[]`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | string | Case id. |
+| `tags` | string[] | Case tags. |
+| `baseline`, `candidate` | object | `{passes, trials, pass_rate, flaky}` for each side. |
+| `delta` | number | Candidate pass rate minus baseline pass rate. |
+| `status` | string | `regressed`, `improved` or `unchanged`. A case only counts as changed when Fisher's exact test on its trial counts gives `p < 0.05`, or when it has one trial per side and the outcome flipped. |
+| `p_value` | number or null | Fisher's exact p-value, null with one trial per side. |
+
+## `GET /api/calibration`
+
+The most recent judge calibration report, or `404` when none exists.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `created_at` | string | ISO 8601 UTC timestamp. |
+| `run_id` | string | The run whose judge verdicts were checked. |
+| `judge` | object | `{provider, model, rubric_hash}`. |
+| `n` | int | Human-labelled outputs. |
+| `confusion` | object | `{tp, fp, fn, tn}` with "positive" meaning pass, human label as truth. |
+| `agreement` | number | Raw agreement rate. |
+| `kappa` | number | Cohen's kappa. |
+| `kappa_ci` | [number, number] | 95% bootstrap interval. |
+| `sensitivity`, `specificity` | number | Judge pass rate on human-pass outputs, judge fail rate on human-fail outputs. |
+| `sensitivity_ci`, `specificity_ci` | [number, number] | 95% Wilson intervals. |
+| `false_pass_rate`, `false_fail_rate` | number | `1 - specificity`, `1 - sensitivity`. |
+| `observed_pass_rate` | number | Judge pass rate on the labelled outputs. |
+| `corrected_pass_rate` | number or null | Pass rate corrected for judge error (Rogan-Gladen). Null when the judge is no better than chance. |
+| `corrected_ci` | [number, number] or null | 95% bootstrap interval for the corrected rate. |
+| `disagreements` | array | `{case_id, trial, output, judge_passed, human_passed, judge_reason}`. |
