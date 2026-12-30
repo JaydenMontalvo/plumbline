@@ -63,7 +63,8 @@ class TestRubric:
         spec = {"type": "rubric", "rubric": "Must address {{topic}} and say {{expected}}."}
         result = run(spec, "You get a refund.", judge)
         assert result == {
-            "grader": "rubric", "passed": True, "score": 1.0, "reason": "It mentions refunds.",
+            "grader": "rubric", "type": "rubric", "passed": True, "score": 1.0,
+            "reason": "It mentions refunds.",
         }  # fmt: skip
         assert seen["system"] == JUDGE_SYSTEM
         assert "Must address refunds and say Refund." in seen["prompt"]

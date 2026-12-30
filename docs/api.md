@@ -41,8 +41,8 @@ A paired comparison of two runs.
 | `tags` | string[] | Case tags. |
 | `baseline`, `candidate` | object | `{passes, trials, pass_rate, flaky}` for each side. |
 | `delta` | number | Candidate pass rate minus baseline pass rate. |
-| `status` | string | `regressed`, `improved` or `unchanged`. A case only counts as changed when Fisher's exact test on its trial counts gives `p < 0.05`, or when it has one trial per side and the outcome flipped. |
-| `p_value` | number or null | Fisher's exact p-value, null with one trial per side. |
+| `status` | string | `regressed`, `improved` or `unchanged`. A case counts as changed when its pass rate moved by at least 50 points, meaning at least half of its trials changed outcome. Smaller moves are treated as trial noise. |
+| `p_value` | number or null | Fisher's exact p-value on the two sides' trial counts, null with one trial per side. Shown for reference; it is not what sets `status`, because with 3 trials a side even a complete flip (3/3 to 0/3) only reaches p = 0.10. |
 
 ## `GET /api/calibration`
 

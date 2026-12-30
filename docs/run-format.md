@@ -50,7 +50,7 @@ between them. `schema` is bumped on any breaking change.
 | `output` | string | Model output. Empty when `error` is set. |
 | `passed` | bool | True when every grader passed. |
 | `score` | number | Mean grader score in `[0, 1]`. |
-| `grades` | array | `{grader, passed, score, reason}` per grader. `reason` is the judge's rationale for model-graded checks. |
+| `grades` | array | `{grader, type, passed, score, reason}` per grader. `type` is `exact`, `contains`, `regex`, `json` or `rubric`; `grader` is the same unless the suite gave the check a name. For `rubric` grades, `reason` is the judge's rationale. |
 | `latency_ms` | number | Wall-clock time of the model call. |
 | `tokens_in`, `tokens_out` | int or null | Token usage when the provider reports it. |
 | `cost_usd` | number or null | Cost when the provider reports it. |

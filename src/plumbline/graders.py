@@ -152,9 +152,13 @@ async def grade(
 ) -> dict[str, Any]:
     kind = spec["type"]
     if kind == "rubric":
-        return await _rubric(case, prompt, output, spec, judge)
-    if kind in _DETERMINISTIC:
-        return _DETERMINISTIC[kind](case, output, spec)
-    raise SuiteError(
-        f"case {case.id}: unknown grader type {kind!r} (have: {', '.join(GRADER_TYPES)})"
-    )
+        result = await _rubric(case, prompt, output, spec, judge)
+    elif kind in _DETERMINISTIC:
+        result = _DETERMINISTIC[kind](case, output, spec)
+    else:
+        raise SuiteError(
+            f"case {case.id}: unknown grader type {kind!r} (have: {', '.join(GRADER_TYPES)})"
+        )
+    # The type travels with the grade so later steps (calibration) can tell
+    # model-graded verdicts from code-graded ones even when graders are renamed.
+    return {**result, "type": kind}
