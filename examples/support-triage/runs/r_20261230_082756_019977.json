@@ -3646,7 +3646,7 @@
       0.8166666666666667,
       0.9583333333333334
     ],
-    "reliability": 0.767578125,
+    "reliability": 0.7,
     "flaky_cases": 9,
     "errors": 0,
     "mean_latency_ms": 2037.1,

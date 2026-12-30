@@ -54,7 +54,7 @@ between them. `schema` is bumped on any breaking change.
 | `latency_ms` | number | Wall-clock time of the model call. |
 | `tokens_in`, `tokens_out` | int or null | Token usage when the provider reports it. |
 | `cost_usd` | number or null | Cost when the provider reports it. |
-| `error` | string or null | Harness or provider failure. An errored trial is not a model failure and is excluded from pass rates. When set, `passed` is false, `score` is 0 and `grades` is empty. If the model call itself failed, `output` is empty and `latency_ms` is 0; if the judge failed after the model answered, `output` and `latency_ms` are kept. |
+| `error` | string or null | Harness or provider failure. An errored trial is not a model failure and is excluded from pass rates. When set, `passed` is false and `score` is 0. If the model call itself failed, `output` is empty, `latency_ms` is 0 and `grades` is empty. If the judge failed after the model answered, `output` and `latency_ms` are kept and `grades` holds the code-graded checks that ran. A trial that a code-graded check already failed is recorded as a failed trial, not an error, even if the judge was unavailable. |
 
 ### `summary`
 
@@ -62,8 +62,8 @@ between them. `schema` is bumped on any breaking change.
 |---|---|---|
 | `n_cases` | int | Cases with at least one non-errored trial. |
 | `pass_rate` | number | Mean of per-case pass rates. |
-| `ci` | [number, number] | 95% interval for `pass_rate`. Wilson when `trials == 1`, otherwise a bootstrap that resamples cases, so repeated trials of one case are not counted as independent evidence. |
-| `reliability` | number | Mean of `pass_rate ** trials`: the chance a case passes on every one of its trials. |
+| `ci` | [number, number] | 95% interval for `pass_rate`. Wilson when `trials == 1`, otherwise a bootstrap that resamples cases, so repeated trials of one case are not counted as independent evidence. When every case has the same rate (usually all passing) the bootstrap has no spread to resample and Wilson on the case count is used instead. |
+| `reliability` | number | Share of cases that passed on every one of their non-errored trials. |
 | `flaky_cases` | int | Cases whose trials disagree. |
 | `errors` | int | Errored trials. |
 | `mean_latency_ms` | number | Mean over non-errored trials. |

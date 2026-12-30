@@ -27,12 +27,12 @@ plumbline treats an eval as a measurement and reports it like one:
   regressions two overlapping error bars would hide.
 - **Four verdicts, not two.** `regressed`, `improved`, `no change` (the whole interval is
   inside a margin you choose), or `inconclusive`, which comes with an estimate of how many
-  cases would settle it.
+  cases it would take to detect a change that small.
 - **Flakiness is measured.** Cases whose trials disagree are flagged, and `reliability` is
-  the share of cases that pass on *every* trial.
+  the share of cases that passed on *every* trial.
 - **The judge gets checked.** `plumb calibrate` scores the judge model against labels a
-  person gave blind, reports its false-pass and false-fail rates, and corrects the pass
-  rate for them.
+  person gave blind, reports its false-pass and false-fail rates, and corrects the run's
+  pass rate for them.
 
 ## Quick start
 
@@ -46,7 +46,16 @@ pip install -e .
 plumb run examples/support-triage/suite.yaml --variant prompt-full
 plumb run examples/support-triage/suite.yaml --variant prompt-short
 plumb compare          # latest run against the one before it
-plumb view             # open the web viewer
+```
+
+To look around without running any model, point plumbline at the recorded example runs:
+
+```bash
+plumb --home examples/support-triage list
+plumb --home examples/support-triage compare r_20261230_082756 r_20261230_083050
+
+cd web && npm install && npm run build && cd ..    # build the viewer once
+plumb --home examples/support-triage view
 ```
 
 The example uses the `claude-code` provider, which runs prompts through a locally
@@ -73,7 +82,8 @@ baseline   r_20261230_082756_019977  prompt-full (haiku)
 candidate  r_20261230_083344_0a7282  prompt-full (haiku)
 
 Inconclusive: the difference is -2.5 points but the 95% CI -11.7 to +6.7 is too wide to
-rule a ±2.0-point change in or out. About 1299 paired cases would settle it.
+rule a ±2.0-point change in or out. Detecting a change of that size would take about
+1299 paired cases.
 3 regressed, 2 improved, 25 unchanged of 30 paired cases.
 ```
 
@@ -112,13 +122,12 @@ code-graded category check barely moves (99.2% to 94.2%, interval touching zero)
 |---|---|---|---|
 | Pass rate | 89.2% | 86.7% | 70.0% |
 | 95% interval | 81.7% to 95.8% | 78.3% to 93.3% | 58.3% to 80.8% |
-| Reliability (pass on every trial) | 76.8% | 72.8% | 49.3% |
+| Reliability (pass on every trial) | 70.0% | 66.7% | 40.0% |
 | Flaky cases | 9 of 30 | 10 of 30 | 16 of 30 |
 
 Two things in that table are easy to miss with a single pass-rate number. A third of the
 cases are flaky even under the good prompt, and reliability is well below the pass rate:
-89% of replies pass, but the estimated chance that a ticket gets a passing reply four
-times in a row is only 77%. The control
+89% of replies pass, but only 70% of tickets got a passing reply all four times. The control
 comparison also labels three cases "regressed" from noise alone, which is why per-case
 labels are a guide to where to look and the run-level verdict is what gates.
 
@@ -140,25 +149,39 @@ For each case present in both runs, take the difference in pass rate,
 | Change in pass rate | Mean of `d` over paired cases |
 | 95% interval | Percentile bootstrap, resampling cases (10,000 draws, fixed seed) |
 | p-value | Two-sided sign-flip permutation test on `d`; exact up to 14 non-zero differences, Monte Carlo above |
-| Cases needed | Paired sample-size formula using the observed spread of `d`, for a change the size of the margin at 80% power |
+| Cases needed | Paired sample-size formula using the observed spread of `d`: the cases needed to detect a true change the size of the margin at 80% power |
 
-The verdict comes from the interval:
+The verdict needs both the interval and the test to agree:
 
-| Interval for the change | Verdict |
+| Evidence | Verdict |
 |---|---|
-| Entirely below zero | `regressed` |
-| Entirely above zero | `improved` |
-| Entirely inside ±margin (default 2 points) | `no change` |
+| Interval entirely below zero **and** p < 0.05 | `regressed` |
+| Interval entirely above zero **and** p < 0.05 | `improved` |
+| Interval entirely inside ±margin (default 2 points) | `no change` |
 | Anything else | `inconclusive` |
 
 `no change` is a positive claim. Failing to find a difference in a small suite is
 `inconclusive`, and the tool says so instead of passing the change by default.
 
+Three guards keep the verdict from claiming more than the data holds:
+
+- **Sparse changes.** When a handful of cases each slip by one trial, the percentile
+  interval can exclude zero while the exact test gives p = 0.125. Requiring both stops
+  that being called a regression.
+- **No spread.** If every per-case difference is identical (two runs that agree
+  everywhere), resampling shows no variation and would report a zero-width interval.
+  plumbline instead bounds how many cases could differ: 30 identical cases support
+  "within about 11 points", so `no change` at a 2-point margin takes a few hundred.
+- **Too little to judge.** Under 10 paired cases, or when the candidate lost more than a
+  tenth of the baseline's cases to errors, the verdict is `inconclusive` and the gate
+  fails, since a candidate that crashes should not pass by having nothing to compare.
+
 Single-run pass rates get a Wilson interval when there is one trial per case and a
 case-resampling bootstrap otherwise. The methods follow Evan Miller's
 [Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640); the code is in
-[`src/plumbline/stats.py`](src/plumbline/stats.py), about 200 lines, each function tested
-against a hand-computed value.
+[`src/plumbline/stats.py`](src/plumbline/stats.py). The closed-form functions are tested
+against hand-computed or published values, and the bootstrap against a coverage
+simulation.
 
 Per-case labels (`regressed`, `improved`) mark a case whose pass rate moved by at least 50
 points. They are a guide to where to look, not a significance claim: with 3 trials a side
@@ -173,7 +196,7 @@ far off the instrument is.
 ```bash
 plumb labels latest -n 50     # writes labels.csv: a random sample, judge verdicts hidden
 # fill in the human_pass column with pass or fail
-plumb calibrate labels.csv
+plumb calibrate labels.csv    # the sheet remembers which run it came from
 ```
 
 The recorded example has not been calibrated yet: its 50-output sheet is at
@@ -181,12 +204,17 @@ The recorded example has not been calibrated yet: its 50-output sheet is at
 human labels. Until then the pass rates above are the judge's word, uncorrected.
 
 The report gives Cohen's kappa with a bootstrap interval, sensitivity and specificity with
-Wilson intervals, and a pass rate corrected for the judge's error rates with the
+Wilson intervals, and the run's pass rate corrected for the judge's error rates with the
 Rogan-Gladen estimator:
 
 ```
 corrected = (observed + specificity − 1) / (sensitivity + specificity − 1)
 ```
+
+`observed` is the judge's pass rate over every judged output in the run, not just the
+labelled ones; the labels supply sensitivity and specificity. (Applying the formula to the
+labelled sample alone would only hand back that sample's human pass rate.) Intervals
+resample cases, so four labelled outputs from one ticket count as one unit of evidence.
 
 Two design choices worth knowing:
 
@@ -306,7 +334,9 @@ reported number.
 ## Limitations
 
 - Bootstrap intervals are approximate below about 20 paired cases; the tool warns when
-  that is the case.
+  that is the case, and gives no verdict below 10.
+- Sensitivity and specificity intervals treat labelled outputs as independent. Kappa and
+  the corrected pass rate do account for several outputs coming from one case.
 - The corrected pass rate assumes the judge's error rates on the labelled sample hold for
   the runs it is applied to. A new rubric, judge model or very different outputs need new
   labels.
